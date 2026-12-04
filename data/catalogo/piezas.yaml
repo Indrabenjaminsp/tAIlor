@@ -1,0 +1,166 @@
+# que es cada pieza de GarmentCode, para la etapa E1 (detectar la
+# prenda). La especificacion (default.yaml, `meta`) solo da los nombres de las
+# clases; esta capa les pone una descripcion en castellano. Las opciones NO se
+# escriben aqui: salen de la especificacion, y tests/test_detectar_prenda.py
+# exige que cada opcion tenga su descripcion y que no sobre ninguna.
+#
+# Descripciones con los nombres de las piezas del catalogo. Leidas del
+# codigo del submodulo (d449629): FittedShirt acaba en la cintura
+# (bodice.py:181-185, mapa_prendas.yaml); FittedWB es una cinturilla en arco que
+# sigue la curva del cuerpo (bands.py:111, "Also known as Yoke").
+#
+# Una falta de parte (`null`) no se describe: el prompt explica que es
+# "ninguna".
+
+version: 2   # 2: seccion e1
+
+piezas:
+  upper:
+    FittedShirt: >-
+      cuerpo entallado que acaba en la cintura: top ajustado, o la parte de
+      arriba de un vestido o de un mono
+    Shirt: >-
+      cuerpo suelto, con el largo regulable (de bajo el pecho hasta el
+      tobillo): camiseta, camisa, blusa, tunica
+  bottom:
+    SkirtCircle: >-
+      falda de vuelo: cortada en curva, se abre desde la cintura y hace ondas
+      al caer
+    AsymmSkirtCircle: >-
+      falda de vuelo asimetrica: como la de vuelo, pero mas corta delante que
+      detras
+    GodetSkirt: >-
+      falda sirena: cenida y abierta en el bajo con triangulos de tela
+      (godets)
+    Pants: >-
+      pantalon, de cualquier largo (corto, pirata, largo)
+    Skirt2: >-
+      falda fruncida en la cintura: mas tela que contorno de cintura, recogida
+      en pliegues pequenos
+    SkirtManyPanels: >-
+      falda de paneles: varias piezas verticales que se abren hacia abajo
+    PencilSkirt: >-
+      falda tubo: recta y cenida, sin vuelo
+    SkirtLevels: >-
+      falda de volantes: una falda base con uno o varios volantes cosidos por
+      pisos
+  wb:
+    StraightWB: >-
+      cinturilla recta: una tira de tela recta cosida en la cintura
+    FittedWB: >-
+      cinturilla entallada: una tira en arco que sigue la curva de la cintura
+      y la cadera
+
+# --- E1 (resumen de piezas, 2026-11-20) ------------------------------
+# Solo lo lee E1 (ficha e1-v2): ademas de que es cada pieza, que se puede
+# ajustar despues (E3) y que no puede hacer, para que E1 elija la pieza que
+# pueda expresar lo que se pide (hipotesis de la arquitectura en dos etapas). Las descripciones de
+# arriba no cambian: las usa tambien la ficha de E3 de las combinaciones sin
+# nombre. Misma estructura en las 12 y las mismas palabras para lo mismo
+# (2026-11-20): rangos completos, sin "lo mismo que", y un "no puede"
+# en todas. Escritas de los parametros vivos de cada pieza (catalogo.parametros);
+# se dejan fuera los de efecto no comprobado (skirt.bottom_cut,
+# godet-skirt.cuts_distance). `es` sustituye a la descripcion de arriba solo
+# en E1.
+e1:
+  upper:
+    FittedShirt:
+      es: >-
+        cuerpo entallado que acaba en la cintura: top ajustado, o la parte de
+        arriba de un vestido o de un mono, combinado con una parte de abajo
+      puede: >-
+        mangas, desde sin mangas hasta manga larga, con cualquier largo
+        intermedio, y con o sin puno o volante al final; escote delantero y
+        trasero, su forma (redondo, en pico, cuadrado...) y su profundidad;
+        cuello alto, solapa o capucha; ser palabra de honor (sin tirantes)
+      no_puede: >-
+        cambiar el largo (siempre acaba en la cintura) ni la holgura (siempre
+        va cenido)
+    Shirt:
+      es: >-
+        cuerpo suelto con el largo regulable: camiseta, camisa, blusa, tunica,
+        o la parte de arriba de un vestido o de un mono de cuerpo suelto,
+        combinado con una parte de abajo
+      puede: >-
+        largo, desde bajo el pecho hasta el tobillo, con cualquier largo
+        intermedio; holgura, desde ajustada al cuerpo hasta muy holgada; vuelo
+        del bajo, desde mas estrecho que el cuerpo hasta abierto; mangas, desde
+        sin mangas hasta manga larga, con cualquier largo intermedio, y con o
+        sin puno o volante al final; escote delantero y trasero, su forma
+        (redondo, en pico, cuadrado...) y su profundidad; cuello alto, solapa o
+        capucha
+      no_puede: >-
+        ser palabra de honor (siempre tiene hombros)
+  bottom:
+    Pants:
+      puede: >-
+        largo, desde el muslo hasta el tobillo, con cualquier largo intermedio
+        (corto, bermuda, pirata, largo); ancho de la pernera, desde normal hasta
+        muy ancha; forma del bajo, desde pitillo hasta campana; altura de la
+        cintura, desde la cadera hasta por encima de la cintura; remate del
+        bajo (puno o volante)
+      no_puede: >-
+        cenirse mas que la pernera normal
+    SkirtCircle:
+      puede: >-
+        largo, desde corta hasta larga, con cualquier largo intermedio; altura
+        de la cintura, desde la cadera hasta la cintura; vuelo, desde poco
+        hasta mas de un circulo completo; una abertura en el bajo
+      no_puede: >-
+        ir cenida, ni ser mas corta delante que detras
+    AsymmSkirtCircle:
+      puede: >-
+        largo, desde corta hasta larga, con cualquier largo intermedio; altura
+        de la cintura, desde la cadera hasta la cintura; vuelo, desde poco
+        hasta mas de un circulo completo; cuanto mas corta es delante; una
+        abertura en el bajo
+      no_puede: >-
+        ir cenida, ni ser igual de larga delante y detras
+    GodetSkirt:
+      puede: >-
+        largo, desde corta hasta larga, con cualquier largo intermedio; altura
+        de la cintura, desde la cadera hasta la cintura; base cenida (tubo) o
+        fruncida; numero de triangulos (de 4 a 12), su ancho y su alto
+      no_puede: >-
+        abrirse desde la cintura (solo se abre en el bajo)
+    Skirt2:
+      puede: >-
+        largo, desde corta hasta larga, con cualquier largo intermedio; altura
+        de la cintura, desde la cadera hasta la cintura; cuanto frunce, desde
+        poco hasta el doble de tela; cuanto se abre hacia el bajo
+      no_puede: >-
+        ir cenida y sin frunce
+    SkirtManyPanels:
+      puede: >-
+        largo, desde corta hasta larga, con cualquier largo intermedio; altura
+        de la cintura, desde la cadera hasta la cintura; vuelo; numero de
+        paneles (de 4 a 15) y la curva de sus costuras
+      no_puede: >-
+        ir cenida
+    PencilSkirt:
+      puede: >-
+        largo, desde corta hasta larga, con cualquier largo intermedio; altura
+        de la cintura, desde la cadera hasta la cintura; forma del bajo, desde
+        estrecha hasta algo abierta; aberturas delante, detras y a los lados,
+        del largo que se quiera
+      no_puede: >-
+        fruncirse ni abrirse desde la cintura
+    SkirtLevels:
+      puede: >-
+        largo, desde corta hasta larga, con cualquier largo intermedio; altura
+        de la cintura, desde la cadera hasta la cintura; numero de volantes (de
+        1 a 5) y cuanto frunce cada uno; volantes fruncidos o de vuelo; la base
+        (tubo, fruncida o de vuelo) y que parte del largo ocupa
+      no_puede: >-
+        ir sin volantes (lleva al menos uno)
+  wb:
+    StraightWB:
+      puede: >-
+        ancho de la tira, desde estrecha hasta ancha; holgura en la cintura
+      no_puede: >-
+        seguir la curva de la cadera
+    FittedWB:
+      puede: >-
+        ancho de la tira, desde estrecha hasta ancha; holgura en la cintura
+      no_puede: >-
+        ser una tira recta

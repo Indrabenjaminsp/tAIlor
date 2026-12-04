@@ -1,0 +1,8 @@
+Tu respuesta anterior no se ha podido usar por este motivo:
+
+{error}
+
+Corrige solo lo que causa este error. Manten el resto de valores tal como los
+diste, salvo que el error obligue a cambiarlos. Recuerda que cada parametro
+tiene que estar dentro del rango o de las opciones que indica su descripcion.
+Responde de nuevo con todos los parametros.

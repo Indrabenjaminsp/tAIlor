@@ -1,0 +1,13 @@
+Fuentes de la interfaz de tAIlor, dentro del repo para
+que la interfaz se vea igual sin conexion.
+
+Origen: repositorio oficial de Google Fonts, https://github.com/google/fonts
+(rama main), descargadas el 2026-11-12. Son fuentes variables (eje wght); solo
+se han renombrado los ficheros (sin corchetes), sin modificarlas.
+
+  CormorantGaramond-wght.ttf         <- ofl/cormorantgaramond/CormorantGaramond[wght].ttf
+  CormorantGaramond-Italic-wght.ttf  <- ofl/cormorantgaramond/CormorantGaramond-Italic[wght].ttf
+  Figtree-wght.ttf                   <- ofl/figtree/Figtree[wght].ttf
+
+Licencia: SIL Open Font License 1.1 (OFL-CormorantGaramond.txt, OFL-Figtree.txt),
+comprobada en el OFL.txt y en el METADATA.pb (license: "OFL") de cada familia.

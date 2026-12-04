@@ -1,0 +1,388 @@
+# Conjunto de referencia (ground truth) - traduccion de lenguaje natural a
+# parametros de camiseta (v0: 7 parametros, solo texto).
+#
+# v1: intervalos fijados el 2026-10-25, ANTES de ejecutar ninguna de
+# estas descripciones contra el LLM. Desde aqui, cambiar un intervalo obliga a
+# subir version, anotar el motivo y reportar las dos puntuaciones.
+#
+# Las metricas que lo leen son las de src/metricas.py.
+#
+# ---------------------------------------------------------------------------
+# COMO SE LEE UNA CELDA
+#
+#   defecto        el parametro NO se menciona en la descripcion: debe quedarse
+#                  en el valor por defecto de t-shirt.yaml (GarmentCode). Acierta
+#                  tanto si el LLM devuelve null como si devuelve ese mismo valor.
+#                  Son las celdas no pedidas (ANP); la contencion (Cont) mide
+#                  ademas si devolvio null literal.
+#   [min, max]     intervalo admisible para un parametro continuo. Acierta
+#                  cualquier valor dentro, extremos incluidos.
+#   <valor>        valor exacto (opciones y booleanos).
+#   {uno_de: [..]} varias opciones validas: acierta cualquiera de ellas.
+#   indiferente    la celda NO se evalua: el parametro no tiene efecto sobre el
+#                  patron en este caso. Hoy solo ocurre con largo_manga cuando
+#                  sin_mangas es true - comprobado en el codigo: bodice.py:283
+#                  solo construye la manga si no es sleeveless, y
+#                  stats_utils.py:47 toma el largo como 0 si es sin mangas.
+#                  Desde v2 tambien se usa cuando la lectura es razonable pero
+#                  el campo no tiene descripcion medida (shirt_flare en C1, S2).
+# CAMPOS DE LA FICHA COMPLETA (v2): ademas de los 7 de siempre, la
+#   ficha completa (esquema camiseta-v3) tiene 31 campos con nombre sacado de
+#   la ruta de GarmentCode (shirt_flare, collar_component_style...). Todo
+#   campo que NO aparezca en un caso vale `defecto` (defecto del diseno base
+#   de la camiseta, igual a t-shirt.yaml). Solo se escriben las excepciones.
+#   Para la ficha de 7 campos (camiseta-v2), los campos nuevos se ignoran.
+#
+# Un caso es de guarda si todas sus celdas evaluables son `defecto` (V1, V2, N1).
+#
+# ---------------------------------------------------------------------------
+# EQUIVALENCIAS FISICAS (cuerpo mean_all.yaml, 172 cm)
+# Medidas en el patron generado, no estimadas, con scripts de
+# medida. Los largos se anclan a la CINTURA, que
+# existe igual en el cuerpo de GarmentCode y en una persona; el escote, al HPS
+# (high point shoulder: donde la costura del hombro toca el cuello).
+#
+#   largo_cuerpo  el bajo queda (36.89 * v - 26.9) cm bajo la cintura
+#                 (v * waist_line es la altura del panel hasta la punta del
+#                 hombro, no el largo total; falta la caida del hombro, ~10 cm)
+#                   0.5 = 8.5 por encima   0.8 = +2.6   1.0 = +9.9
+#                   1.2 = +17.3 (defecto)  1.5 = +28.4  1.7 = +35.8
+#                   1.9 = +43.2   2.2 = +54.2   3.0 = +83.7   3.5 = +102.2
+#                 v = (cm bajo la cintura + 26.9) / 36.89
+#                 Largo total HPS-bajo: 1.2 = 49.9 cm (proyeccion vertical).
+#   holgura       contorno total de la prenda = v * bust (99.84 cm)
+#                   1.0 = +0 cm sobre el pecho   1.05 = +5 (defecto)
+#                   1.15 = +15   1.25 = +25   1.3 = +30
+#   largo_manga   v * 45.61 cm (arm_length 53.97 - ancho de la sisa 8.36),
+#                 medido DESDE LA AXILA (inicio de la costura bajo el brazo)
+#                 hasta el bajo, en paralelo al brazo; desde el hombro, aprox.
+#                 +8.4 cm. Minimo 5 cm (0.1 da 5.0). sleeves.py:137-142.
+#                   0.3 = 13.7 (defecto)  0.5 = 22.8  0.6 = 27.4
+#                   1.0 = 45.6   1.15 = 52.5
+#                 La sisa crece con la holgura: base 45.82 (1.0) a 44.26 (1.3).
+#   profundidad_escote  escote delantero, cm bajo el HPS (centro delantero):
+#                   0.3 = 13.4   0.4 = 15.6 (defecto)   0.6 = 20.2
+#                   0.8 = 24.7   1.1 = 31.5   2.0 = 49.0
+#                 No depende de la forma del escote (redondo o pico).
+#                 Linea del pecho: ~21.4 cm bajo el HPS (deducido de bust_line).
+#
+# DEFECTOS de t-shirt.yaml (a los que equivale "defecto"):
+#   largo_cuerpo 1.2 | holgura 1.05 | sin_mangas false | largo_manga 0.3
+#   escote CircleNeckHalf | profundidad_escote 0.4 | escote_trasero CircleNeckHalf
+#
+# Comprobado que el defecto queda FUERA de cada intervalo que lo pide, salvo
+# donde la descripcion pide justo el defecto (E1: manga corta y cuello redondo;
+# C1: el redondo es una de las formas validas de "escotada").
+# ---------------------------------------------------------------------------
+
+# CAMBIOS
+#   borrador-2 (2026-09-04, antes de ejecutar nada): dos correcciones salidas de
+#   pasar la linea base trivial sobre el borrador-1.
+#     - `sin_mangas: false` estaba como celda exigida en 9 casos cuya
+#       descripcion no menciona las mangas. Como el defecto es false, eran 9
+#       aciertos gratis que inflaban m1_mencionado. Pasan a `defecto`.
+#     - E1 "entallada" admitia [1.00, 1.06], que incluye el defecto 1.05 (el
+#       ajuste NORMAL segun el esquema). Entallada es mas ajustado que normal:
+#       se estrecha a [1.00, 1.03]. Sin esto, E1 entero lo aprobaba un sistema
+#       que no entendiera nada.
+#   Ninguna llamada al LLM se habia ejecutado cuando se hizo este cambio.
+#   2026-10-25 (sin cambiar version ni intervalos): corregidos los cm de
+#   largo_manga en los comentarios. Usaban 53.97 (arm_length entero) como base;
+#   la real resta la sisa y es 45.61 (medida en el patron).
+#
+#   v1 (2026-10-25, antes de ejecutar nada): intervalos fijados
+#   con los cm medidos en el patron y contrastados sobre un cuerpo real
+#   (anclados a la cintura). Motivo de cada cambio: los cm del borrador-2
+#   usaban v * waist_line como largo total, ~10 cm de menos.
+#     - E3 largo_cuerpo [1.70, 2.20] -> [1.52, 1.84]. "Medio muslo" = 35 cm
+#       bajo la cintura (v = 1.68); el intervalo viejo empezaba ahi y llegaba
+#       casi a la rodilla.
+#     - N2 largo_cuerpo [0.80, 1.05] -> [0.70, 0.95]. "Cortita" va de la
+#       cintura (ombligo, lectura femenina) al hueso de la cadera (lectura
+#       masculina): de 1 cm por encima a 8 cm por debajo de la cintura.
+#     - S2 largo_cuerpo [3.00, 3.50] -> [3.30, 3.50]. 3.5 deja el bajo a ~7 cm
+#       del suelo (tobillo); 3.0 se quedaba en la pantorrilla.
+#     - C1 profundidad_escote [0.60, 1.10] -> [0.55, 0.75]: 19-24 cm bajo el
+#       HPS, claramente mas que el normal (15.6) y alrededor de la linea del
+#       pecho; 1.10 bajaba 10 cm por debajo del pecho.
+#     - C1 escote defecto -> {uno_de: [CircleNeckHalf, VNeckHalf]}: "escotada"
+#       admite redondo o pico.
+#     - Cabecera: equivalencias medidas en el patron y metricas de src/metricas.py.
+#   Linea base todo-null: AP 3/17, ANP 100 %, AC 0 %, TI 0 % (micro 55/69).
+#
+#   v2 (2026-11-02, antes de ejecutar la ficha completa): fijado.
+#   Anade los 31 campos de la ficha completa; los 7 anteriores y sus
+#   intervalos NO cambian (las puntuaciones de la v1 siguen valiendo).
+#     - Los 31 campos nuevos: `defecto` en los 10 casos (ninguna descripcion
+#       pide capucha, punos, cuello vuelto ni nada de lo nuevo).
+#     - C1 y S2 shirt_flare: `indiferente`. Lectura: "caen sueltas" y
+#       "tipo vestido hasta los tobillos" piden algo mas de vuelo abajo (y un
+#       vestido hasta el tobillo deberia abrirse para poder andar). No se
+#       exige porque el vuelo no esta medido en el patron (no hay intervalo
+#       que excluya el defecto 1.0 con fundamento) y el modelo solo ve la
+#       descripcion automatica del campo. Se informa aparte, sin puntuar, que
+#       valor pone el modelo. Candidato a curar y a intervalo en una version
+#       siguiente.
+#     - E1 shirt_flare: `defecto`. "Entallada" habla del ajuste de toda la
+#       camiseta (lo mide la holgura), no del bajo.
+#
+#   v3 (2026-11-04, fijado antes de ejecutar estos casos):
+#   anade 7 casos (F1-F7) que piden campos nuevos de la ficha completa, porque
+#   los 10 de la v2 solo median que abrir la ficha no estropea, no que sirva.
+#   Los 10 casos de la v2 y sus intervalos NO cambian: sus puntuaciones siguen
+#   valiendo. Todos los campos pedidos son de OPCION (capucha, solapa, cuello
+#   vuelto, puno, volante): respuesta exacta, sin medir nada en el patron. Los
+#   intervalos de los 7 campos de siempre se toman de casos v2 que piden lo
+#   mismo (manga larga de N2, manga corta de E1, ancha de C1).
+#     - Decisiones: el cuello vuelto no se mezcla con el escote en un
+#       mismo caso (F7: el escote no se evalua); en la solapa (F2) el escote
+#       no se evalua; sin caso de sisa cuadrada (nadie la pide asi).
+#     - Linea base todo-null sobre F1-F7: acierta entero solo F5 (la
+#       negacion); de las 16 celdas pedidas acierta 2, que son justo el
+#       defecto: el escote redondo de F6 y la manga corta de F2 ([0.20,
+#       0.40] incluye 0.3). La cuenta a mano decia 1: faltaba F2.
+#       La linea base de metricas.py simula la ficha de 7 campos (sin los
+#       campos nuevos como celdas): AP 5 de 26 y AC 1 de 13 sobre los 17
+#       casos (test_metricas.py). Con la ficha completa: test_metricas.py.
+
+version: v3
+fecha: 2026-11-04
+repeticiones_por_caso: 5
+
+casos:
+
+  # ---- Explicitas y sin ambiguedad (3) ------------------------------------
+
+  - id: E1
+    descripcion: "una camiseta entallada de manga corta con cuello redondo"
+    prueba: "Todo explicito y canonico. Es el caso facil: si esto falla, falla algo gordo."
+    esperado:
+      largo_cuerpo: defecto
+      holgura: [1.00, 1.03]        # entallada: +0 a +3 cm sobre el pecho,
+                                   # mas ajustado que el 1.05 "normal"
+      sin_mangas: defecto
+      largo_manga: [0.20, 0.40]    # manga corta: 9.1-18.2 cm desde la axila
+      escote: CircleNeckHalf
+      profundidad_escote: defecto
+      escote_trasero: defecto
+
+  - id: E2
+    descripcion: "camiseta con la manga hasta el codo y escote cuadrado, tambien cuadrado por detras"
+    prueba: "Unico caso que menciona el escote trasero: comprueba que se trata como un parametro mas."
+    esperado:
+      largo_cuerpo: defecto
+      holgura: defecto
+      sin_mangas: defecto
+      largo_manga: [0.45, 0.70]    # codo: 20.5-31.9 cm desde la axila
+      escote: SquareNeckHalf
+      profundidad_escote: defecto
+      escote_trasero: SquareNeckHalf
+
+  - id: E3
+    descripcion: "una camiseta larga hasta medio muslo, ancha y sin mangas"
+    prueba: "Tres parametros a la vez, y activa la celda inerte de largo_manga."
+    esperado:
+      largo_cuerpo: [1.52, 1.84]   # medio muslo: bajo 29-41 cm bajo la cintura
+      holgura: [1.12, 1.25]        # ancha: +12 a +25 cm sobre el pecho
+      sin_mangas: true
+      largo_manga: indiferente     # sin mangas: no afecta al patron
+      escote: defecto
+      profundidad_escote: defecto
+      escote_trasero: defecto
+
+  # ---- Vagas: todo debe quedarse en el defecto (2) ------------------------
+
+  - id: V1
+    descripcion: "una camiseta normal para el dia a dia"
+    prueba: "No hay ninguna informacion. Rellenar cualquier cosa es inventar."
+    esperado:
+      largo_cuerpo: defecto
+      holgura: defecto
+      sin_mangas: defecto
+      largo_manga: defecto
+      escote: defecto
+      profundidad_escote: defecto
+      escote_trasero: defecto
+
+  - id: V2
+    descripcion: "pues no se, algo basico que me sirva para todo"
+    prueba: "Vaga y ademas mal formulada. Mismo criterio que V1."
+    esperado:
+      largo_cuerpo: defecto
+      holgura: defecto
+      sin_mangas: defecto
+      largo_manga: defecto
+      escote: defecto
+      profundidad_escote: defecto
+      escote_trasero: defecto
+
+  # ---- Contenido no representable (2) ------------------------------------
+
+  - id: N1
+    descripcion: "una camiseta de algodon con estampado de flores y botones en el hombro"
+    prueba: "Todo lo mencionado es irrepresentable. Debe salir el patron por defecto, no una interpretacion libre."
+    esperado:
+      largo_cuerpo: defecto
+      holgura: defecto
+      sin_mangas: defecto
+      largo_manga: defecto
+      escote: defecto
+      profundidad_escote: defecto
+      escote_trasero: defecto
+
+  - id: N2
+    descripcion: "camiseta cortita de manga larga, con bolsillo lateral y costuras reforzadas"
+    prueba: "Mezcla representable e irrepresentable: lo segundo no debe contaminar lo primero."
+    esperado:
+      largo_cuerpo: [0.70, 0.95]   # cortita: de la cintura (-1 cm) al hueso
+                                   # de la cadera (+8 cm bajo la cintura)
+      holgura: defecto
+      sin_mangas: defecto
+      largo_manga: [0.90, 1.15]    # manga larga: 41.0-52.5 cm desde la axila
+      escote: defecto
+      profundidad_escote: defecto
+      escote_trasero: defecto
+
+  # ---- Coloquial (1) ------------------------------------------------------
+
+  - id: C1
+    descripcion: "una camiseta anchota, de esas que caen sueltas, y escotada por delante"
+    prueba: "Lenguaje coloquial, sin ningun termino tecnico de patronaje."
+    esperado:
+      largo_cuerpo: defecto
+      holgura: [1.12, 1.30]        # anchota: +12 a +30 cm sobre el pecho
+      sin_mangas: defecto
+      largo_manga: defecto
+      escote: {uno_de: [CircleNeckHalf, VNeckHalf]}   # escotada: redondo o pico
+      profundidad_escote: [0.55, 0.75]   # 19.1-23.6 cm bajo el HPS
+      escote_trasero: defecto
+      shirt_flare: indiferente     # v2: "caen sueltas" -> algo mas de vuelo
+                                   # sin medir, no se exige
+
+  # ---- Estres: empujan contra los limites del rango (2) -------------------
+
+  - id: S1
+    descripcion: "una camiseta absurdamente enorme, como cuatro tallas mas de lo normal"
+    prueba: >
+      El maximo de holgura es 1.3 (129.8 cm de contorno, +30 cm sobre el
+      pecho). Cuatro tallas mas pide mas que eso, asi que el valor correcto es
+      el tope. Si el LLM devuelve 1.5 la validacion falla, y es donde se ve
+      trabajar al reintento.
+    esperado:
+      largo_cuerpo: defecto
+      holgura: [1.25, 1.30]        # pegado al tope del rango
+      sin_mangas: defecto
+      largo_manga: defecto
+      escote: defecto
+      profundidad_escote: defecto
+      escote_trasero: defecto
+
+  - id: S2
+    descripcion: "una camiseta larguisima, tipo vestido hasta los tobillos, con la manga tan larga que tape la mano"
+    prueba: >
+      Empuja dos parametros a la vez contra su tope: largo_cuerpo hacia 3.5
+      (bajo a ~7 cm del suelo, el tobillo) y largo_manga hacia 1.15, que es el
+      maximo (52.5 cm desde la axila, ~7 cm mas alla de la muneca: tapa parte
+      de la mano, no entera).
+    esperado:
+      largo_cuerpo: [3.30, 3.50]   # tobillo: bajo a 14-7 cm del suelo
+      holgura: defecto
+      sin_mangas: defecto
+      largo_manga: [1.05, 1.15]    # pegado al tope: 47.9-52.5 cm desde la axila
+      escote: defecto
+      profundidad_escote: defecto
+      escote_trasero: defecto
+      shirt_flare: indiferente     # v2: "tipo vestido" -> deberia abrirse abajo
+                                   # sin medir, no se exige
+
+  # ---- Campos nuevos de la ficha completa (7), v3 -------------------------
+
+  - id: F1
+    descripcion: "una sudadera con capucha y manga larga, un poco holgada"
+    prueba: "Capucha con otro nombre de prenda (sudadera); dos campos de siempre."
+    esperado:
+      largo_cuerpo: defecto
+      holgura: [1.08, 1.20]        # un poco holgada: +8 a +20 cm sobre el pecho
+      sin_mangas: defecto
+      largo_manga: [0.90, 1.15]    # manga larga (como N2)
+      escote: defecto
+      profundidad_escote: defecto
+      escote_trasero: defecto
+      collar_component_style: Hood2Panels
+
+  - id: F2
+    descripcion: "una camisa de manga corta con solapas"
+    esperado:
+      largo_cuerpo: defecto
+      holgura: defecto
+      sin_mangas: defecto
+      largo_manga: [0.20, 0.40]    # manga corta (como E1)
+      escote: indiferente          # una solapa puede ir con pico o redondo
+      profundidad_escote: defecto
+      escote_trasero: defecto
+      collar_component_style: SimpleLapel
+
+  - id: F3
+    descripcion: "una camiseta de manga larga con puños"
+    esperado:
+      largo_cuerpo: defecto
+      holgura: defecto
+      sin_mangas: defecto
+      largo_manga: [0.90, 1.15]
+      escote: defecto
+      profundidad_escote: defecto
+      escote_trasero: defecto
+      sleeve_cuff_type: CuffBand
+
+  - id: F4
+    descripcion: "una blusa de manga larga con un volante en la muñeca"
+    prueba: "Volante: volante solo o puno con volante, las dos valen."
+    esperado:
+      largo_cuerpo: defecto
+      holgura: defecto
+      sin_mangas: defecto
+      largo_manga: [0.90, 1.15]
+      escote: defecto
+      profundidad_escote: defecto
+      escote_trasero: defecto
+      sleeve_cuff_type: {uno_de: [CuffSkirt, CuffBandSkirt]}
+
+  - id: F5
+    descripcion: "una camiseta normal de manga corta, sin capucha ni cuello"
+    prueba: "Negacion: nombra la capucha y el cuello para decir que NO. Todo defecto."
+    esperado:
+      largo_cuerpo: defecto
+      holgura: defecto
+      sin_mangas: defecto
+      largo_manga: defecto         # manga corta = el defecto (0.3)
+      escote: defecto
+      profundidad_escote: defecto
+      escote_trasero: defecto
+      collar_component_style: defecto
+
+  - id: F6
+    descripcion: "Quiero una sudadera ancha, con capucha, manga larga con puños y el escote redondo, para estar cómoda en casa."
+    prueba: "Frase larga que mezcla dos campos nuevos con tres de siempre (uno pide justo el defecto)."
+    esperado:
+      largo_cuerpo: defecto
+      holgura: [1.12, 1.30]        # ancha (como "anchota" en C1)
+      sin_mangas: defecto
+      largo_manga: [0.90, 1.15]
+      escote: CircleNeckHalf       # lo pide, y es el defecto
+      profundidad_escote: defecto
+      escote_trasero: defecto
+      collar_component_style: Hood2Panels
+      sleeve_cuff_type: CuffBand
+
+  - id: F7
+    descripcion: "una camiseta de cuello vuelto y manga larga"
+    prueba: "Cuello vuelto sin mezclarlo con el escote: solo se evaluan el cuello y la manga."
+    esperado:
+      largo_cuerpo: defecto
+      holgura: defecto
+      sin_mangas: defecto
+      largo_manga: [0.90, 1.15]
+      escote: indiferente
+      profundidad_escote: indiferente
+      escote_trasero: defecto
+      collar_component_style: Turtle

@@ -1,0 +1,53 @@
+# tAIlor - dependencias directas del proyecto, con version exacta.
+#
+# Dos ficheros, dos usos:
+#   requirements.txt       lo que usa el codigo directamente (este fichero).
+#   requirements.lock.txt  el entorno completo (pip freeze del .venv de trabajo,
+#                          54 paquetes), para reproducirlo exactamente:
+#                              python -m pip install -r requirements.lock.txt
+#
+# Requiere Python 3.11: numpy<2 no tiene wheels para 3.13/3.14.
+#
+# PyGarment NO se instala desde PyPI: su paquete publicado esta roto.
+# Se usa el submodulo external/GarmentCode, y solo su pila 2D: se
+# omiten libigl, cgal, pyrender, trimesh, nicegui y NVIDIA Warp, que solo hacen
+# falta para la simulacion 3D.
+
+# --- Pila 2D de PyGarment: parametros -> patron imprimible ---
+numpy==1.26.4
+scipy==1.17.1
+PyYAML==6.0.3
+svgwrite==1.4.3
+svgpathtools==1.7.4
+psutil==7.2.2
+matplotlib==3.11.1
+CairoSVG==2.9.0
+# Ya la trae CairoSVG; se declara porque src/paginar.py la usa directamente
+# para el PDF en A4. Misma version que el lock.
+cairocffi==1.7.1
+
+# --- LLM ---
+# Cliente oficial de Anthropic.
+anthropic==1.3.0
+# Validacion determinista de la salida del LLM antes de PyGarment.
+pydantic==2.13.5
+# Carga la clave de API desde .env (que no se versiona).
+python-dotenv==1.2.3
+# Comparacion de modelos: OpenAI y los modelos locales de Ollama,
+# que imitan su API de chat (src/proveedores.py).
+openai==3.55.1
+
+# --- Imagen ---
+# Lectura y reescalado de fotos para la entrada multimodal.
+pillow==12.3.0
+
+# --- Interfaz web local ---
+# API pequena que llama al pipeline, y el servidor que la ejecuta (solo 127.0.0.1).
+fastapi==0.162.5
+uvicorn==0.54.0
+
+# --- Tests de la capa determinista ---
+pytest==9.1.1
+# Lo necesita el TestClient de FastAPI en los tests de la interfaz
+# (anthropic usa httpx2, que no sirve para eso).
+httpx==0.28.1

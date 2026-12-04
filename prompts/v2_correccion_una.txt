@@ -1,0 +1,16 @@
+Tu respuesta anterior no se ha podido usar por este motivo:
+
+{error}
+
+Corrige solo lo que causa este error. Manten el resto de tu respuesta tal como
+la diste, salvo que el error obligue a cambiarlo. Recuerda que cada parametro
+tiene que estar dentro del rango o de las opciones que indica su descripcion.
+
+Respeta siempre el tipo de prenda que pidio la persona. Si pidio una prenda
+solo de abajo (una falda, un pantalon), no anadas una parte de arriba: eso la
+convertiria en un vestido o un mono, que no es lo que pidio. Si para que la
+prenda se pueda hacer hay que contradecir un detalle de la descripcion (por
+ejemplo, "sin cinturilla"), contradice ese detalle, nunca el tipo de prenda.
+
+Responde de nuevo con las dos partes, "prenda" y "parametros": solo el
+objeto JSON, sin ningun razonamiento ni explicacion alrededor.

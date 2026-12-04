@@ -1,0 +1,238 @@
+# mapa prenda -> secciones vivas de la especificacion de GarmentCode.
+#
+# Leido a mano en el codigo del submodulo (external/GarmentCode @ d449629),
+# carpeta assets/garment_programs/. Cada `donde` es fichero:linea en esa
+# carpeta. Las rutas son rutas dentro de `design:` de default.yaml, con
+# puntos (`flare-skirt.cut` = seccion `flare-skirt`, subseccion `cut`).
+#
+# Por prenda (cada clase de meta.upper, meta.bottom y meta.wb):
+#   parte       upper | bottom | wb (la opcion de meta que la elige)
+#   secciones   rutas que la clase lee; todo lo que cuelga de ellas esta vivo
+#               salvo lo que diga `ignora`
+#   ignora      rutas dentro de esas secciones que la clase NO usa nunca
+#   subprendas  (solo GodetSkirt y SkirtLevels) un parametro
+#               selector elige otra falda, que aporta sus propias secciones
+#               (las de su entrada en este mapa) menos lo que la llamada fuerza
+#               (`ignora`, por clase elegida)
+#
+# `reglas`: lo que deja de usarse segun la combinacion de meta.
+#
+# Una ruta compartida (p. ej. `skirt` si base y nivel son Skirt2) esta viva si
+# la lee cualquiera de quienes la usan.
+#
+# Fuera de este mapa: lo que depende de VALORES (p. ej. con `shirt.strapless`
+# verdadero no hay mangas ni cuello, bodice.py:205-210; los campos de
+# `cuff` segun su `type`). Eso es nivel de parametro (catalogo.py).
+# Las exclusiones (`left`, `style_side_cut`) se aplican en el
+# catalogo, no aqui: el mapa describe lo que el codigo lee.
+
+version: 1
+submodulo: d449629
+
+prendas:
+
+  # --- Parte de arriba ---------------------------------------------------
+
+  Shirt:
+    parte: upper
+    secciones:
+      - ruta: shirt
+        donde: tee.py:20, tee.py:78   # paneles no entallados (bodice.py:186-190)
+      - ruta: collar
+        donde: bodice.py:309-317, collars.py:98-117
+      - ruta: sleeve
+        donde: bodice.py:265-283, sleeves.py:211
+      - ruta: left
+        donde: bodice.py:440   # solo con left.enable_asym
+    ignora:
+      - ruta: shirt.strapless
+        donde: bodice.py:205   # "Strapless design only for fitted tops"
+
+  FittedShirt:
+    parte: upper
+    secciones:
+      - ruta: shirt
+        donde: bodice.py:205   # solo `strapless`
+      - ruta: collar
+        donde: bodice.py:309-317, collars.py:98-117
+      - ruta: sleeve
+        donde: bodice.py:265-283, sleeves.py:211
+      - ruta: left
+        donde: bodice.py:440
+    ignora:
+      # Los paneles entallados (BodiceFrontHalf/BackHalf, bodice.py:13-170)
+      # solo leen medidas del cuerpo: la prenda acaba en la cintura.
+      - ruta: shirt.length
+        donde: bodice.py:181-185
+      - ruta: shirt.width
+        donde: bodice.py:181-185
+      - ruta: shirt.flare
+        donde: bodice.py:181-185
+
+  # --- Cinturilla -----------------------------------------------------------
+
+  StraightWB:
+    parte: wb
+    secciones:
+      - ruta: waistband
+        donde: bands.py:49-55
+
+  FittedWB:
+    parte: wb
+    secciones:
+      - ruta: waistband
+        donde: bands.py:111   # hereda de StraightWB
+
+  # --- Parte de abajo ---------------------------------------------------------
+
+  Pants:
+    parte: bottom
+    secciones:
+      - ruta: pants
+        donde: pants.py:182-251
+
+  Skirt2:
+    parte: bottom
+    secciones:
+      - ruta: skirt
+        donde: skirt_paneled.py:399-427
+
+  PencilSkirt:
+    parte: bottom
+    secciones:
+      - ruta: pencil-skirt
+        donde: skirt_paneled.py:311-366
+
+  SkirtCircle:
+    parte: bottom
+    secciones:
+      - ruta: flare-skirt
+        donde: circle_skirt.py:133-204
+    ignora:
+      - ruta: flare-skirt.asymm
+        donde: circle_skirt.py:146-161   # solo con asymm=True
+      - ruta: flare-skirt.skirt-many-panels
+        donde: skirt_paneled.py:458-480  # solo SkirtManyPanels
+
+  AsymmSkirtCircle:
+    parte: bottom
+    secciones:
+      - ruta: flare-skirt
+        donde: circle_skirt.py:234, circle_skirt.py:133-204
+    ignora:
+      - ruta: flare-skirt.skirt-many-panels
+        donde: skirt_paneled.py:458-480
+
+  SkirtManyPanels:
+    parte: bottom
+    secciones:
+      - ruta: flare-skirt
+        donde: skirt_paneled.py:462-480
+    ignora:
+      - ruta: flare-skirt.asymm
+        donde: skirt_paneled.py:454-512   # la clase no lo lee
+      - ruta: flare-skirt.cut
+        donde: skirt_paneled.py:454-512
+
+  GodetSkirt:
+    parte: bottom
+    secciones:
+      - ruta: godet-skirt
+        donde: godet.py:31-45
+    subprendas:
+      - selector: godet-skirt.base
+        donde: godet.py:35-38   # base_skirt(body, design, rise=rise, slit=False)
+        ignora:
+          Skirt2:
+            - ruta: skirt.bottom_cut
+              donde: skirt_paneled.py:418, skirt_paneled.py:427
+          PencilSkirt:
+            - ruta: pencil-skirt.front_slit
+              donde: skirt_paneled.py:345
+            - ruta: pencil-skirt.back_slit
+              donde: skirt_paneled.py:364
+            - ruta: pencil-skirt.left_slit
+              donde: skirt_paneled.py:346, skirt_paneled.py:365
+            - ruta: pencil-skirt.right_slit
+              donde: skirt_paneled.py:347, skirt_paneled.py:366
+
+  SkirtLevels:
+    parte: bottom
+    secciones:
+      - ruta: levels-skirt
+        donde: skirt_levels.py:12-80
+    subprendas:
+      - selector: levels-skirt.base
+        donde: skirt_levels.py:22-28   # length=, rise=, slit=False
+        ignora:
+          Skirt2:
+            - ruta: skirt.length
+              donde: skirt_paneled.py:405-406
+            - ruta: skirt.rise
+              donde: skirt_paneled.py:401
+            - ruta: skirt.bottom_cut
+              donde: skirt_paneled.py:418, skirt_paneled.py:427
+          PencilSkirt:
+            - ruta: pencil-skirt.length
+              donde: skirt_paneled.py:329-330
+            - ruta: pencil-skirt.rise
+              donde: skirt_paneled.py:327
+            - ruta: pencil-skirt.front_slit
+              donde: skirt_paneled.py:345
+            - ruta: pencil-skirt.back_slit
+              donde: skirt_paneled.py:364
+            - ruta: pencil-skirt.left_slit
+              donde: skirt_paneled.py:346, skirt_paneled.py:365
+            - ruta: pencil-skirt.right_slit
+              donde: skirt_paneled.py:347, skirt_paneled.py:366
+          SkirtCircle:
+            - ruta: flare-skirt.length
+              donde: circle_skirt.py:138-139
+            - ruta: flare-skirt.rise
+              donde: circle_skirt.py:135
+            - ruta: flare-skirt.cut
+              donde: circle_skirt.py:179
+          AsymmSkirtCircle:
+            - ruta: flare-skirt.length
+              donde: circle_skirt.py:138-139
+            - ruta: flare-skirt.rise
+              donde: circle_skirt.py:135
+            - ruta: flare-skirt.cut
+              donde: circle_skirt.py:179
+      - selector: levels-skirt.level
+        donde: skirt_levels.py:37-49   # length=, slit=False, top_ruffles=False
+        ignora:
+          Skirt2:
+            - ruta: skirt.length
+              donde: skirt_paneled.py:405-406
+            - ruta: skirt.bottom_cut
+              donde: skirt_paneled.py:418, skirt_paneled.py:427
+            - ruta: skirt.ruffle
+              donde: skirt_paneled.py:416, skirt_paneled.py:425
+          SkirtCircle:
+            - ruta: flare-skirt.length
+              donde: circle_skirt.py:138-139
+            - ruta: flare-skirt.cut
+              donde: circle_skirt.py:179
+          AsymmSkirtCircle:
+            - ruta: flare-skirt.length
+              donde: circle_skirt.py:138-139
+            - ruta: flare-skirt.cut
+              donde: circle_skirt.py:179
+
+reglas:
+  # Con parte de arriba entallada, la de abajo se crea con rise=1.0: su
+  # parametro `rise` no se lee. Ojo: en SkirtLevels solo afecta al rise propio
+  # y al de la base; los niveles leen el de su seccion (skirt_levels.py:43-49).
+  - cuando:
+      upper: FittedShirt
+    donde: meta_garment.py:48
+    ignora:
+      Pants: [pants.rise]
+      Skirt2: [skirt.rise]
+      PencilSkirt: [pencil-skirt.rise]
+      SkirtCircle: [flare-skirt.rise]
+      AsymmSkirtCircle: [flare-skirt.rise]
+      SkirtManyPanels: [flare-skirt.rise]
+      GodetSkirt: [skirt.rise, pencil-skirt.rise]   # el de su base
+      SkirtLevels: [levels-skirt.rise]

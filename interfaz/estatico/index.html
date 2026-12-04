@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tAIlor</title>
+  <link rel="icon" type="image/svg+xml" href="/estatico/img/favicon.svg">
+  <link rel="stylesheet" href="/estatico/estilos.css">
+</head>
+<body>
+  <div class="arriba">
+  <header class="cabecera">
+    <a href="/" class="marca" id="logo" aria-label="tAIlor, volver al inicio">
+      <img src="/estatico/img/maniqui.svg" alt="">
+      <span class="nombre" aria-hidden="true">t<span class="ai">AI</span>lor</span>
+    </a>
+    <div class="acciones">
+    <button type="button" class="inicio" id="inicio" hidden aria-label="Volver al inicio">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+           aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+      <span class="inicio-texto">Inicio</span>
+    </button>
+    <div class="modo">
+      <span class="modo-etiqueta" id="modo-etiqueta">Modo</span>
+      <div class="modo-selector" role="group" aria-labelledby="modo-etiqueta">
+        <button type="button" data-modo="simulado" aria-pressed="true">Simulado</button>
+        <!-- Real: se activa si el servidor dice que hay clave (/api/modos) -->
+        <button type="button" data-modo="real" aria-pressed="false" disabled
+                title="Comprobando si hay clave del modelo…">Real</button>
+      </div>
+    </div>
+    </div>
+  </header>
+  <div class="filete" aria-hidden="true"></div>
+  </div>
+
+  <div class="app">
+  <!-- Para quien: el cuerpo medio y las personas guardadas -->
+  <aside class="personas" id="personas" aria-label="Para quién es la prenda">
+    <div class="personas-cabecera">
+      <div class="seccion">Para quién</div>
+      <button type="button" class="cerrar-panel" id="cerrar-panel" aria-label="Cerrar el panel">×</button>
+    </div>
+    <ul class="lista-personas" id="lista-personas"></ul>
+    <button type="button" class="anadir-persona" id="anadir-persona">+ Añadir persona</button>
+    <p class="nota personas-nota">Las medidas se guardan solo en este ordenador.</p>
+  </aside>
+
+  <div class="principal">
+  <main>
+    <!-- Chat vacio -->
+    <section class="vacio" id="vacio">
+      <div class="hornacina" aria-hidden="true">
+        <div class="hornacina-interior">
+          <img src="/estatico/img/maniqui_hornacina.svg" alt="">
+        </div>
+      </div>
+      <h1 class="titular">Cuéntame qué <em>quieres coser</em> hoy.</h1>
+      <p class="apoyo">Descríbeme la prenda con tus palabras y te devuelvo el patrón, listo para imprimir y coser.</p>
+      <div class="rombo" aria-hidden="true"><span></span></div>
+      <div class="ejemplos">
+        <button type="button" class="ejemplo">Una camiseta holgada de manga larga con escote en pico</button>
+        <button type="button" class="ejemplo">Un pantalón pirata ancho de tiro bajo</button>
+        <button type="button" class="ejemplo">Una falda de vuelo hasta la rodilla</button>
+      </div>
+    </section>
+
+    <!-- Conversacion -->
+    <section class="chat" id="chat" aria-live="polite"></section>
+  </main>
+
+  <form class="barra" id="formulario">
+    <div class="campo">
+      <label for="descripcion" class="oculto-visual">Describe la prenda que quieres coser</label>
+      <input type="text" id="descripcion" maxlength="500" autocomplete="off"
+             placeholder="Describe la prenda que quieres coser…">
+      <button type="submit" class="enviar" id="enviar" aria-label="Enviar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+    <div class="cuerpo">
+      <button type="button" class="para" id="para">Para: <strong>Cuerpo medio de referencia</strong></button>
+    </div>
+  </form>
+  </div>
+  </div>
+
+  <!-- Ficha de medidas de una persona -->
+  <dialog class="dialogo-cuerpo" id="dialogo-cuerpo" aria-labelledby="ficha-titulo">
+    <form id="ficha-cuerpo" class="ficha" novalidate>
+      <div class="ficha-cabecera">
+        <h2 id="ficha-titulo">Nueva persona</h2>
+        <button type="button" class="cerrar-panel" id="ficha-cerrar" aria-label="Cerrar">×</button>
+      </div>
+      <label class="ficha-nombre">Nombre
+        <input id="ficha-nombre" maxlength="40" autocomplete="off" placeholder="Por ejemplo, Lucía">
+      </label>
+      <p class="nota">Lo que dejes en gris se queda con la medida del cuerpo medio. Pulsa un número del maniquí o un campo para ver dónde se mide.</p>
+      <div class="ficha-cuerpo">
+        <div class="ficha-dibujo" id="ficha-dibujo"></div>
+        <div class="ficha-campos" id="ficha-campos"></div>
+      </div>
+      <div class="ficha-mensajes" id="ficha-mensajes" aria-live="polite"></div>
+      <div class="ficha-pie">
+        <button type="button" class="boton-borrar" id="ficha-borrar" hidden>Borrar persona</button>
+        <span class="hueco"></span>
+        <button type="button" class="boton-secundario" id="ficha-cancelar">Cancelar</button>
+        <button type="submit" class="boton-principal" id="ficha-guardar">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/estatico/maniqui_medidas.js"></script>
+  <script src="/estatico/app.js"></script>
+  <script src="/estatico/personas.js"></script>
+</body>
+</html>

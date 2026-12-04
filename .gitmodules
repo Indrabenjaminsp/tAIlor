@@ -1,0 +1,3 @@
+[submodule "external/GarmentCode"]
+	path = external/GarmentCode
+	url = https://github.com/maria-korosteleva/GarmentCode.git

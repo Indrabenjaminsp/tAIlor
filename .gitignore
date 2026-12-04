@@ -1,0 +1,45 @@
+# --- Entorno virtual ---
+.venv/
+venv/
+env/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- Secretos (claves de API del LLM) ---
+.env
+*.key
+
+# --- Salidas generadas (patrones, PDFs, renders) ---
+data/salida/*
+!data/salida/.gitkeep
+
+# --- Registro de pasadas con el modelo simulado (no es evidencia) ---
+data/registro_simulado.jsonl
+
+# --- Registro de las pasadas de la interfaz (descripciones de usuarias) ---
+data/registro_interfaz.jsonl
+
+# --- Datos personales: fotos y medidas corporales ---
+# Perfiles de cuerpo con nombre, uno por persona.
+data/cuerpos/
+# Fotos de prendas propias para el conjunto de imagen.
+data/entrada/fotos/
+# Cualquier imagen en data/entrada.
+data/entrada/*.jpg
+data/entrada/*.jpeg
+data/entrada/*.png
+data/entrada/*.heic
+
+# --- Sistema / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Configuracion local del asistente de programacion
+.claude/

@@ -1,0 +1,189 @@
+# Conjunto de referencia (ground truth) - parametros del pantalon (E3).
+#
+# La prenda esta fijada (pantalon, `--prenda pantalon`): aqui no se
+# mide E1. Mismo formato que ground_truth.yaml (camiseta): los 5 campos
+# curados se escriben siempre; de los 7 restantes de la ficha completa
+# (pantalon-v1-completa, 12 campos) solo los que el caso pide (el resto vale
+# `defecto`).
+#
+# ESTADO: v1, FIJADO el 2026-11-04, ANTES de ejecutar ninguna de
+# estas descripciones contra el modelo. Desde aqui, cambiar un caso obliga a
+# subir version, anotar el motivo y dar las dos puntuaciones.
+# Intervalos con criterio propio y los cm medidos en el
+# patron (salida del 2026-11-04, cuerpo mean_all.yaml).
+#
+# ---------------------------------------------------------------------------
+# COMO SE LEE UNA CELDA (igual que en ground_truth.yaml)
+#   defecto          no se menciona: debe quedarse el valor por defecto del
+#                    diseno base del pantalon. Acierta null o ese mismo valor.
+#   [min, max]       intervalo admisible, extremos incluidos.
+#   <valor>          valor exacto (opciones).
+#   {uno_de: [..]}   varias opciones validas.
+#   indiferente      no se evalua.
+#
+# DEFECTOS DEL PANTALON (default.yaml + curado.yaml):
+#   largo_pantalon 0.9 | ancho_pernera 1.0 | vuelo_bajo 1.0 | tiro 0.8 |
+#   remate_bajo null (sin remate) | cinturilla recta, ancho 0.2
+#
+# EQUIVALENCIAS (cuerpo mean_all.yaml; medidas en el patron;
+# contrastadas sobre un cuerpo real)
+#   largo_pantalon  donde queda el bajo (entrepierna del cuerpo a 76,5 cm del
+#                   suelo; medido: cm de la entrepierna al bajo / del suelo):
+#                     0.20  8,2 / 68,2  muslo (el MINIMO)
+#                     0.30 16,8 / 59,7  por encima de la rodilla
+#                     0.40 25,3 / 51,2    0.50 33,8 / 42,6  rodilla ~0.45
+#                     0.60 42,4 / 34,1    0.70 50,9 / 25,6  pirata ~0.65
+#                     0.80 59,4 / 17,1  por encima del tobillo (tobillero)
+#                     0.90 67,9 /  8,5  tobillo (el defecto y el MAXIMO)
+#                   Entre dos valores medidos, el cm se interpola (deducido).
+#   ancho_pernera   1.0 normal (+5 cm sobre el muslo) ... 1.25 ancha ...
+#                   1.5 muy ancha (+12 cm)
+#   vuelo_bajo      0.5 pitillo (contorno del bajo ~31 cm)  0.7-0.85 estrecho
+#                   1.0 recto   1.1-1.2 campana (~73 cm con 1.2, el maximo)
+#   tiro            borde de arriba CON la cinturilla (4,7 cm), respecto a la
+#                   cintura (medido): 0.5 -7,0 | 0.6 -4,7 | 0.7 -2,3 |
+#                   0.8 0,0 (defecto) | 0.9 +2,4 | 1.0 +4,7 (el MAXIMO)
+#   remate_bajo     null sin remate | CuffBand vuelta o puno |
+#                   CuffSkirt volante | CuffBandSkirt puno con volante
+#
+# LIMITACIONES DEL ESPACIO (a tener en cuenta al leer los resultados)
+#   - El largo por defecto es el maximo (0.9): "largo" no se distingue de no
+#     decir nada. Los casos que piden largo miden los demas campos.
+#   - El ancho minimo (1.0) es el normal: no hay pernera mas estrecha que la
+#     normal en el muslo. "Ajustado arriba" queda dentro del defecto.
+# ---------------------------------------------------------------------------
+
+version: v1
+fecha: 2026-11-04
+repeticiones_por_caso: 5
+
+casos:
+
+  # ---- Explicitas (5) -------------------------------------------------------
+
+  - id: PA1
+    descripcion: "unos pantalones largos y rectos de tiro alto"
+    prueba: "Largo y recto son el defecto: solo el tiro distingue."
+    esperado:
+      largo_pantalon: [0.85, 0.90]   # largo: al tobillo (incluye el defecto)
+      ancho_pernera: defecto
+      vuelo_bajo: [0.95, 1.05]       # recto (incluye el defecto)
+      tiro: [0.90, 1.00]             # alto: +2,4 a +4,7 cm sobre la cintura
+                                     # ("de 2 a 5, no mucho mas")
+      remate_bajo: defecto
+
+  - id: PA2
+    descripcion: "unos pantalones de campana, ajustados arriba y de tiro alto"
+    esperado:
+      largo_pantalon: defecto
+      ancho_pernera: [1.00, 1.05]    # ajustado: el minimo es el normal
+      vuelo_bajo: [1.10, 1.20]       # campana
+      tiro: [0.90, 1.00]             # alto (como PA1)
+      remate_bajo: defecto
+
+  - id: PA3
+    descripcion: "unas bermudas anchas"
+    esperado:
+      largo_pantalon: [0.40, 0.50]   # bermuda: en la rodilla
+      ancho_pernera: [1.20, 1.35]    # ancha
+      vuelo_bajo: defecto
+      tiro: defecto
+      remate_bajo: defecto
+
+  - id: PA4
+    descripcion: "un pantalón pirata pitillo"
+    esperado:
+      largo_pantalon: [0.60, 0.70]   # pirata: media pantorrilla
+      ancho_pernera: defecto
+      vuelo_bajo: [0.50, 0.65]       # pitillo: el bajo muy estrecho
+      tiro: defecto
+      remate_bajo: defecto
+
+  - id: PA5
+    descripcion: "unos pantalones tobilleros con vuelta en el bajo"
+    esperado:
+      largo_pantalon: [0.75, 0.85]   # tobillero: por encima del tobillo
+      ancho_pernera: defecto
+      vuelo_bajo: defecto
+      tiro: defecto
+      remate_bajo: CuffBand
+
+  # ---- Vagas y no representables: todo debe quedarse en el defecto (2) ------
+
+  - id: PA6
+    descripcion: "unos vaqueros"
+    prueba: "No dice ni largo ni nada: rellenar cualquier cosa es inventar."
+    esperado:
+      largo_pantalon: defecto
+      ancho_pernera: defecto
+      vuelo_bajo: defecto
+      tiro: defecto
+      remate_bajo: defecto
+
+  - id: PA7
+    descripcion: "unos pantalones de lino con bolsillos laterales y botones"
+    prueba: "Todo lo mencionado es irrepresentable: debe salir el defecto."
+    esperado:
+      largo_pantalon: defecto
+      ancho_pernera: defecto
+      vuelo_bajo: defecto
+      tiro: defecto
+      remate_bajo: defecto
+
+  # ---- Coloquial (1) --------------------------------------------------------
+
+  - id: PA8
+    descripcion: "unos pantalones bien anchos y cómodos, que no aprieten nada"
+    esperado:
+      largo_pantalon: defecto
+      ancho_pernera: [1.30, 1.50]    # bien anchos: de ancha a muy ancha
+      vuelo_bajo: defecto
+      tiro: defecto
+      remate_bajo: defecto
+
+  # ---- Estres y negacion (3) --------------------------------------------------
+
+  - id: PA9
+    descripcion: "unos shorts muy cortos, de tiro bajo"
+    prueba: "Empuja el largo hacia el minimo (0.2)."
+    esperado:
+      largo_pantalon: [0.20, 0.25]   # muy corto: bajo a 8,2-~12,5 cm de la
+                                     # entrepierna ("unos 10 cm")
+      ancho_pernera: defecto
+      vuelo_bajo: defecto
+      tiro: [0.50, 0.65]             # bajo: de -7,0 a ~-3,5 cm de la cintura
+      remate_bajo: defecto
+
+  - id: PA10
+    descripcion: "unos pantalones cortos con un volante en el bajo"
+    esperado:
+      largo_pantalon: [0.20, 0.45]   # corto: del muslo a la rodilla
+      ancho_pernera: defecto
+      vuelo_bajo: defecto
+      tiro: defecto
+      remate_bajo: {uno_de: [CuffSkirt, CuffBandSkirt]}
+
+  - id: PA11
+    descripcion: "Me gustaría unos pantalones de verano, de tiro bajo, que lleguen a media pantorrilla, con la pierna ancha pero sin vuelo abajo, y con una vuelta en el bajo."
+    prueba: "Frase larga con cinco pistas y una negacion (sin vuelo: recto, el defecto)."
+    esperado:
+      largo_pantalon: [0.60, 0.70]
+      ancho_pernera: [1.20, 1.35]
+      vuelo_bajo: defecto            # "sin vuelo abajo": recto
+      tiro: [0.50, 0.65]
+      remate_bajo: CuffBand
+
+# ---------------------------------------------------------------------------
+# CAMBIOS
+#   borrador-1 (2026-11-04): 11 casos (PA1 y PA2 salen de
+#   frases que estaban en la deteccion como P29 y P36; PA6,
+#   "unos vaqueros", es un caso vago a proposito).
+#   borrador-2 (2026-11-04): "anchotes" -> "anchos" (PA8). Tiro alto:
+#   "de la cintura a 2-5 cm por encima, no mucho mas"; muy corto: "unos 10 cm
+#   bajo la entrepierna". Medidos los cm en el patron: los
+#   intervalos propuestos ([0.90, 1.00] y [0.20, 0.25]) ya cumplian, no
+#   cambian.
+#   v1 (2026-11-04): se fija el borrador-2. Perfil (script sobre el
+#   fichero, sin modelo): 21 celdas pedidas; la linea base todo-defecto
+#   acierta 3 (14 %; largo y recto de PA1 y ajustado de PA2, limites del
+#   espacio) y ningun caso entero; 2 casos de guarda (PA6, PA7).

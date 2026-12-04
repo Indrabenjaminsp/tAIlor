@@ -1,0 +1,164 @@
+{
+  "_origen": "src/esquema_camiseta.py (esquema escrito a mano), foto tomada en P4.5b antes de retirarlo",
+  "version": "camiseta-v2",
+  "meta": {
+    "upper": "Shirt",
+    "bottom": null,
+    "wb": null
+  },
+  "rutas": {
+    "largo_cuerpo": [
+      "shirt",
+      "length"
+    ],
+    "holgura": [
+      "shirt",
+      "width"
+    ],
+    "sin_mangas": [
+      "sleeve",
+      "sleeveless"
+    ],
+    "largo_manga": [
+      "sleeve",
+      "length"
+    ],
+    "escote": [
+      "collar",
+      "f_collar"
+    ],
+    "profundidad_escote": [
+      "collar",
+      "fc_depth"
+    ],
+    "escote_trasero": [
+      "collar",
+      "b_collar"
+    ]
+  },
+  "esquema": {
+    "additionalProperties": false,
+    "description": "Lo que el LLM puede decidir sobre una camiseta.\n\nLos valores son **multiplicadores adimensionales** sobre medidas corporales,\nno centimetros. La formula real de cada uno esta en el docstring del campo y\nfue leida del codigo de PyGarment, no estimada.",
+    "properties": {
+      "largo_cuerpo": {
+        "anyOf": [
+          {
+            "maximum": 3.5,
+            "minimum": 0.5,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Largo del cuerpo de la camiseta. Multiplica la medida 'waist_line' (base del cuello a cintura), pero el bajo queda mas abajo de lo que sugiere el numero porque se suma la caida del hombro. Donde queda el bajo: 0.5 bajo el pecho; 0.73 a la altura de la cintura; 1.0 un poco por debajo de la cintura; 1.2 (largo normal de camiseta) en la cadera alta; 1.5 por debajo de la cadera; 1.7 a medio muslo; 2.2 cerca de la rodilla; 3.5 (maximo) en el tobillo.",
+        "title": "Largo Cuerpo"
+      },
+      "holgura": {
+        "anyOf": [
+          {
+            "maximum": 1.3,
+            "minimum": 1.0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Holgura del cuerpo. Multiplica el contorno de pecho 'bust': el contorno de la prenda es el valor por el pecho. 1.0 es ajustada al cuerpo sin margen; 1.05 es el ajuste normal de una camiseta (un 5 % mas que el pecho); 1.15 es holgada; 1.3 (maximo) es muy oversize (un 30 % mas que el pecho).",
+        "title": "Holgura"
+      },
+      "sin_mangas": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "True si la camiseta no lleva mangas (tirantes, sisa). Si es True, 'largo_manga' se ignora.",
+        "title": "Sin Mangas"
+      },
+      "largo_manga": {
+        "anyOf": [
+          {
+            "maximum": 1.15,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Largo de la manga, medido desde la axila. Multiplica la medida 'arm_length' menos la apertura de la sisa. 0.15 es manga muy corta; 0.3 es la manga corta normal de camiseta; 0.6 llega al codo; 1.0 es manga larga hasta la muneca; 1.15 (maximo) pasa un poco de la muneca.",
+        "title": "Largo Manga"
+      },
+      "escote": {
+        "anyOf": [
+          {
+            "enum": [
+              "CircleNeckHalf",
+              "CurvyNeckHalf",
+              "VNeckHalf",
+              "SquareNeckHalf",
+              "TrapezoidNeckHalf",
+              "CircleArcNeckHalf",
+              "Bezier2NeckHalf"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Forma del escote delantero.",
+        "title": "Escote"
+      },
+      "profundidad_escote": {
+        "anyOf": [
+          {
+            "maximum": 2.0,
+            "minimum": 0.3,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Cuanto baja el escote delantero. Multiplica la medida '_bust_line'. 0.4 es un escote de camiseta normal; 0.6 es escote bajo, por encima del pecho; 0.65 llega a la altura de la linea del pecho; 1.0 o mas baja por debajo del pecho y es muy pronunciado.",
+        "title": "Profundidad Escote"
+      },
+      "escote_trasero": {
+        "anyOf": [
+          {
+            "enum": [
+              "CircleNeckHalf",
+              "CurvyNeckHalf",
+              "VNeckHalf",
+              "SquareNeckHalf",
+              "TrapezoidNeckHalf",
+              "CircleArcNeckHalf",
+              "Bezier2NeckHalf"
+            ],
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Forma del escote trasero. Es independiente del delantero en PyGarment. Solo se rellena si la persona lo menciona; si no, se queda el defecto de una camiseta basica (redondo).",
+        "title": "Escote Trasero"
+      }
+    },
+    "title": "ParametrosCamiseta",
+    "type": "object"
+  }
+}

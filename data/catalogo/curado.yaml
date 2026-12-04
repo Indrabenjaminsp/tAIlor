@@ -1,0 +1,640 @@
+# catalogo, nivel curado. Capa encima del nivel automatico
+# (src/catalogo.py): para las prendas evaluadas a fondo, que campos ve el
+# modelo, con que nombre y con que descripcion escrita a mano. Tipo, rango y
+# opciones NO se escriben aqui: salen de la especificacion (default.yaml).
+#
+# Se curan solo camiseta y pantalon;
+# el resto de prendas usa la descripcion automatica.
+#
+# camiseta: copia literal de los 7 campos de `ParametrosCamiseta`
+# (src/esquema_camiseta.py, ya retirado; esquema camiseta-v2). Las referencias al
+# cuerpo se midieron en el patron (con scripts de
+# medida) y se contrastaron sobre un cuerpo real. tests/test_catalogo.py exige que
+# sean identicas a la foto de aquel esquema (tests/datos/esquema_camiseta_v2.json).
+
+version: 1
+
+# --- Parametros curados por ruta, sin prenda propia -------
+# Largos y vuelos de las faldas y del vestido. Como en el resto de la ficha, el nombre y la
+# descripcion van con el parametro: llegan a toda ficha completa que lo tenga
+# (nivel 3), con "En esta prenda, por defecto X." al final. Referencias
+# medidas en el patron (cuerpo medio): el bajo de las cuatro
+# rutas de largo queda a la misma altura que el del pantalon al mismo valor,
+# cuyas referencias se contrastaron sobre un cuerpo real.
+parametros:
+  - nombre: largo_falda_tubo
+    ruta: pencil-skirt.length
+    descripcion: >-
+      Largo de la falda tubo. Multiplica la medida '_leg_length' (de la linea
+      de cadera al suelo), contada desde la cadera. Donde queda el bajo: 0.2
+      (minimo) en el muslo (minifalda); 0.3 por encima de la rodilla; 0.45 en
+      la rodilla; 0.65 a media pantorrilla; 0.8 por encima del tobillo; 0.9 en
+      el tobillo (falda larga); 0.95 (maximo) casi en el suelo. En la falda
+      sirena solo cuenta si su base es la falda tubo (la de por defecto).
+  - nombre: largo_falda_vuelo
+    ruta: flare-skirt.length
+    descripcion: >-
+      Largo de la falda (en un vestido, el de su falda). Multiplica la medida
+      '_leg_length' (de la linea de cadera al suelo), contada desde la cadera.
+      Donde queda el bajo: -0.2 (minimo) entre la cintura y la cadera (muy
+      corta); 0 en la cadera; 0.1 a la altura de la entrepierna; 0.2 en el
+      muslo (minifalda); 0.3 por encima de la rodilla; 0.45 en la rodilla;
+      0.65 a media pantorrilla; 0.8 por encima del tobillo; 0.9 en el tobillo
+      (falda larga); 0.95 (maximo) casi en el suelo. En la falda asimetrica es
+      el largo de detras.
+  - nombre: largo_falda_fruncida
+    ruta: skirt.length
+    descripcion: >-
+      Largo de la falda fruncida. Multiplica la medida '_leg_length' (de la
+      linea de cadera al suelo), contada desde la cadera. Donde queda el bajo:
+      -0.2 (minimo) entre la cintura y la cadera (muy corta); 0 en la cadera;
+      0.1 a la altura de la entrepierna; 0.2 en el muslo (minifalda); 0.3 por
+      encima de la rodilla; 0.45 en la rodilla; 0.65 a media pantorrilla; 0.8
+      por encima del tobillo; 0.9 en el tobillo (falda larga); 0.95 (maximo)
+      casi en el suelo. En la falda sirena solo cuenta si su base es la falda
+      fruncida.
+  - nombre: largo_falda_volantes
+    ruta: levels-skirt.length
+    descripcion: >-
+      Largo total de la falda de volantes, de la cintura al bajo del ultimo
+      volante; no cambia con el numero de volantes. Multiplica la medida
+      '_leg_length' (de la linea de cadera al suelo), contada desde la cadera.
+      Donde queda el bajo: 0.2 (minimo) en el muslo (minifalda); 0.3 por
+      encima de la rodilla; 0.45 en la rodilla; 0.65 a media pantorrilla; 0.8
+      por encima del tobillo; 0.9 en el tobillo (falda larga); 0.95 (maximo)
+      casi en el suelo.
+  - nombre: largo_delantero
+    ruta: flare-skirt.asymm.front_length
+    descripcion: >-
+      Largo del centro delantero como fraccion del largo de detras, los dos
+      contados desde la cintura. 0.1 (minimo): delante casi no hay falda (el
+      bajo queda justo bajo la cintura); 0.5 delante mide la mitad que detras;
+      0.9 (maximo) casi igual que detras. Por ejemplo, con la falda a media
+      pantorrilla por detras, 0.3 deja el delantero en la cadera, 0.5 en el
+      muslo y 0.7 por encima de la rodilla.
+  - nombre: vuelo_falda
+    ruta: flare-skirt.suns
+    descripcion: >-
+      Vuelo de la falda: que fraccion de un circulo completo forma la tela.
+      0.25 es poco vuelo (falda en A); 0.5, medio circulo; 1.0, un circulo
+      completo (mucho vuelo); por encima de 1, mas de un circulo, con muchas
+      ondas; 1.95 (maximo). Con la falda por la rodilla, el bajo mide unas 1.8
+      veces la cadera con 0.25, 2.7 con 0.5 y 4.6 con 1.0. Por debajo de unos
+      0.15 la falda queda mas estrecha que la cadera y no pasaria por ella.
+  - nombre: vuelo_bajo_tubo
+    ruta: pencil-skirt.flare
+    descripcion: >-
+      Ancho del bajo comparado con la cadera: el bajo mide el valor por el
+      contorno de cadera. 1.0 es recta (el bajo mide lo mismo que la cadera);
+      de 0.6 (minimo) a 0.8 se estrecha hacia abajo (mas cenida); 1.2 se abre
+      un poco (en A); 1.5 (maximo) bastante abierta. En la falda sirena es la
+      base: para que siga cenida hasta abajo, se deja en 1.0; el vuelo de la
+      sirena lo dan las cunas.
+  - nombre: vuelo_bajo_fruncida
+    ruta: skirt.flare
+    descripcion: >-
+      Vuelo anadido en el bajo, en centimetros (no es un multiplicador): cada
+      unidad anade unos 4 cm al contorno del bajo. 0 cae recta desde el
+      fruncido; 10 anade unos 40 cm; 20 (maximo), unos 80 cm. Para mas tela en
+      la cintura esta el frunce ('skirt_ruffle').
+
+# descripcion de un parametro ya curado, distinta segun las piezas. El
+# nombre es el curado; la descripcion sustituye a la curada en las fichas
+# completas (nivel 3) cuyas piezas cumplen `cuando`. La ficha de la prenda
+# donde se curo (la camiseta) no cambia. Escote: con el mismo valor, el del
+# cuerpo entallado queda 3,6 cm mas cerrado que el de la camiseta; valores
+# equivalentes medidos en el patron. El
+# minimo de la camiseta ya resulta demasiado pronunciado.
+variantes:
+  - ruta: collar.fc_depth
+    cuando: {upper: FittedShirt}
+    descripcion: >-
+      Cuanto baja el escote delantero. Multiplica la medida '_bust_line'. 0.3
+      (minimo) es un escote cerrado, pero no del todo; 0.55 es un escote
+      normal, ni cerrado ni bajo; 0.75 es escote bajo, por encima del pecho;
+      0.8 llega a la altura de la linea del pecho; 1.15 o mas baja por debajo
+      del pecho y es muy pronunciado.
+
+prendas:
+
+  camiseta:
+    esquema: camiseta-v2
+    meta: {upper: Shirt, bottom: null, wb: null}
+    # Nombre y descripcion de la ficha entera: tambien los ve el modelo
+    # (titulo y descripcion del esquema JSON). Copia de ParametrosCamiseta.
+    # Diseno base: default.yaml + `meta` + estas diferencias. Con
+    # ellas el arbol es identico a t-shirt.yaml (test_generar_esquema.py).
+    defectos:
+      sleeve.sleeveless: false   # con mangas; en default.yaml es true
+    clase: ParametrosCamiseta
+    descripcion: |-
+      Lo que el LLM puede decidir sobre una camiseta.
+
+      Los valores son **multiplicadores adimensionales** sobre medidas corporales,
+      no centimetros. La formula real de cada uno esta en el docstring del campo y
+      fue leida del codigo de PyGarment, no estimada.
+    # ficha completa, con todos los campos vivos de la prenda.
+    # Los 7 curados van primero; el resto lleva la descripcion automatica.
+    # Descripcion de la ficha (2026-11-02), revisable si la evaluacion
+    # muestra problemas.
+    completa:
+      esquema: camiseta-v3
+      descripcion: |-
+        Lo que el LLM puede decidir sobre una camiseta.
+
+        Rellena solo lo que la descripcion menciona o implica claramente; deja
+        a null todo lo demas (se queda el valor por defecto). Los siete primeros
+        campos llevan una explicacion detallada con referencias al cuerpo; el
+        resto, solo su tipo, su rango y su valor por defecto. Los numericos no
+        son centimetros: casi todos son multiplicadores sobre medidas corporales.
+      # La misma ficha sin curar (nivel 0), solo para medir
+      # cuanto aporta curar (`evaluar.py --ficha automatica`). Mismos campos,
+      # orden y defectos; los curados con nombre y descripcion automaticos. La
+      # descripcion de la ficha usa la frase de las fichas automaticas (nivel 1).
+      automatica:
+        esquema: camiseta-v3-auto
+        nivel: 0
+        descripcion: |-
+          Lo que el LLM puede decidir sobre una camiseta.
+
+          Rellena solo lo que la descripcion menciona o implica claramente; deja
+          a null todo lo demas (se queda el valor por defecto). Cada campo lleva
+          su tipo, su rango y su valor por defecto. Los numericos no son
+          centimetros: casi todos son multiplicadores sobre medidas corporales.
+    campos:
+      - nombre: largo_cuerpo
+        ruta: shirt.length
+        descripcion: >-
+          Largo del cuerpo de la camiseta. Multiplica la medida 'waist_line'
+          (base del cuello a cintura), pero el bajo queda mas abajo de lo que
+          sugiere el numero porque se suma la caida del hombro. Donde queda el
+          bajo: 0.5 bajo el pecho; 0.73 a la altura de la cintura; 1.0 un poco
+          por debajo de la cintura; 1.2 (largo normal de camiseta) en la cadera
+          alta; 1.5 por debajo de la cadera; 1.7 a medio muslo; 2.2 cerca de
+          la rodilla; 3.5 (maximo) en el tobillo.
+      - nombre: holgura
+        ruta: shirt.width
+        descripcion: >-
+          Holgura del cuerpo. Multiplica el contorno de pecho 'bust': el
+          contorno de la prenda es el valor por el pecho. 1.0 es ajustada al
+          cuerpo sin margen; 1.05 es el ajuste normal de una camiseta (un 5 %
+          mas que el pecho); 1.15 es holgada; 1.3 (maximo) es muy oversize
+          (un 30 % mas que el pecho).
+      - nombre: sin_mangas
+        ruta: sleeve.sleeveless
+        descripcion: >-
+          True si la camiseta no lleva mangas (tirantes, sisa). Si es True,
+          'largo_manga' se ignora.
+      - nombre: largo_manga
+        ruta: sleeve.length
+        descripcion: >-
+          Largo de la manga, medido desde la axila. Multiplica la medida
+          'arm_length' menos la apertura de la sisa. 0.15 es manga muy corta;
+          0.3 es la manga corta normal de camiseta; 0.6 llega al codo; 1.0 es
+          manga larga hasta la muneca; 1.15 (maximo) pasa un poco de la
+          muneca.
+      - nombre: escote
+        ruta: collar.f_collar
+        descripcion: >-
+          Forma del escote delantero.
+      - nombre: profundidad_escote
+        ruta: collar.fc_depth
+        descripcion: >-
+          Cuanto baja el escote delantero. Multiplica la medida '_bust_line'.
+          0.4 es un escote de camiseta normal; 0.6 es escote bajo, por encima
+          del pecho; 0.65 llega a la altura de la linea del pecho; 1.0 o mas
+          baja por debajo del pecho y es muy pronunciado.
+      - nombre: escote_trasero
+        ruta: collar.b_collar
+        descripcion: >-
+          Forma del escote trasero. Es independiente del delantero en
+          PyGarment. Solo se rellena si la persona lo menciona; si no, se
+          queda el defecto de una camiseta basica (redondo).
+
+  # pantalon con cinturilla recta. Referencias medidas en
+  # el patron (distancias dentro de cada panel,
+  # ancladas en la entrepierna) y contrastadas sobre un cuerpo real
+  # (2026-11-02; media pantorrilla corregida de 0.6 a 0.65).
+  pantalon:
+    esquema: pantalon-v1
+    meta: {upper: null, bottom: Pants, wb: StraightWB}
+    defectos:
+      pants.length: 0.9   # pantalon largo, bajo en el tobillo (en default.yaml
+                          # 0.3: un pantalon corto, sobre la rodilla)
+      pants.rise: 0.8     # con la cinturilla (4.7 cm), la prenda llega a la
+                          # cintura; con 1.0 la pasaria en 4.7 cm (bands.py:55-58)
+    clase: ParametrosPantalon
+    descripcion: |-
+      Lo que el LLM puede decidir sobre un pantalon (con cinturilla recta).
+
+      Los valores son **multiplicadores adimensionales** sobre medidas corporales,
+      no centimetros. Cada campo explica sobre que medida se aplica y donde queda
+      en el cuerpo.
+    completa:
+      esquema: pantalon-v1-completa
+      descripcion: |-
+        Lo que el LLM puede decidir sobre un pantalon (con cinturilla recta).
+
+        Rellena solo lo que la descripcion menciona o implica claramente; deja
+        a null todo lo demas (se queda el valor por defecto). Los cinco primeros
+        campos llevan una explicacion detallada con referencias al cuerpo; el
+        resto, solo su tipo, su rango y su valor por defecto. Los numericos no
+        son centimetros: casi todos son multiplicadores sobre medidas corporales.
+      # la misma ficha sin curar (nivel 0), ver la camiseta.
+      automatica:
+        esquema: pantalon-v1-auto
+        nivel: 0
+        descripcion: |-
+          Lo que el LLM puede decidir sobre un pantalon (con cinturilla recta).
+
+          Rellena solo lo que la descripcion menciona o implica claramente; deja
+          a null todo lo demas (se queda el valor por defecto). Cada campo lleva
+          su tipo, su rango y su valor por defecto. Los numericos no son
+          centimetros: casi todos son multiplicadores sobre medidas corporales.
+    campos:
+      - nombre: largo_pantalon
+        ruta: pants.length
+        descripcion: >-
+          Largo de la pernera. Multiplica la medida '_leg_length' (de la linea
+          de cadera al suelo). Donde queda el bajo: 0.2 en el muslo (muy corto);
+          0.3 por encima de la rodilla (corto); 0.45 en la rodilla (bermuda);
+          0.65 a media pantorrilla (pirata); 0.8 por encima del tobillo
+          (tobillero); 0.9 (maximo) en el tobillo (pantalon largo, el normal).
+      - nombre: ancho_pernera
+        ruta: pants.width
+        descripcion: >-
+          Holgura de la pernera en el muslo. 1.0 es la pernera normal (unos 5 cm
+          mas que el muslo); 1.25 es ancha; 1.5 (maximo) es muy ancha, unos 12 cm
+          mas que el muslo. No abre el bajo: para eso esta 'vuelo_bajo'.
+      - nombre: vuelo_bajo
+        ruta: pants.flare
+        descripcion: >-
+          Forma del bajo de la pernera. 1.0 es recto (el bajo mide lo mismo que
+          la pernera en el muslo); 0.5 (minimo) es pitillo, muy estrecho; 0.7 a
+          0.85 es estrecho; 1.1 a 1.2 (maximo) es de campana.
+      - nombre: tiro
+        ruta: pants.rise
+        descripcion: >-
+          Altura de la cintura del pantalon (contando la cinturilla). 0.8 llega a
+          la cintura natural (tiro normal); 0.5 queda unos 7 cm por debajo, a la
+          cadera (tiro bajo); 1.0 queda unos 5 cm por encima (talle alto).
+      - nombre: remate_bajo
+        ruta: pants.cuff.type
+        descripcion: >-
+          Remate del bajo. null es sin remate (dobladillo normal); CuffBand es
+          una tira o puno recto; CuffSkirt es un volante que se abre;
+          CuffBandSkirt es una tira con volante. El remate forma parte del
+          largo, no lo alarga.
+
+
+  # --- el resto de prendas, sin curar ----------------------------------
+  # Una entrada por tipo de prenda (nombres y combinaciones del
+  # 2026-11-02; una por cada combinacion apta del barrido de prendas). Sin `campos` ni ficha
+  # curada: solo la ficha completa, con todos los campos vivos y la
+  # descripcion automatica. Las faldas llevan cinturilla recta como el
+  # pantalon (sin ella y sin parte de arriba, las de vuelo y la de paneles no
+  # son validas: #57, #60, #72). Mangas: top, vestido y mono sin mangas por
+  # defecto, el de default.yaml. Curarlas queda para despues.
+
+  top_entallado:
+    meta: {upper: FittedShirt, bottom: null, wb: null}
+    clase: ParametrosTopEntallado
+    completa:
+      # Largos y vuelos de falda curados por parametro y
+      # escote propio del cuerpo entallado (nivel 3). Las versiones anteriores
+      # se siguen leyendo para las pasadas registradas (nivel 1: todo
+      # automatico; nivel 2: nombres curados de la camiseta y el pantalon).
+      esquema: top_entallado-v3-completa
+      descripcion: |-
+        Lo que el LLM puede decidir sobre un top entallado (cuerpo cenido que
+        acaba en la cintura).
+
+        Rellena solo lo que la descripcion menciona o implica claramente; deja a
+        null todo lo demas (se queda el valor por defecto). Los campos con
+        nombre en espanol llevan una explicacion detallada con referencias al
+        cuerpo; el resto, solo su tipo, su rango y su valor por defecto. Los
+        numericos no son centimetros: casi todos son multiplicadores sobre
+        medidas corporales.
+      anteriores:
+        - esquema: top_entallado-v2-completa
+          nivel: 2
+          descripcion: |-
+            Lo que el LLM puede decidir sobre un top entallado (cuerpo cenido que
+            acaba en la cintura).
+
+            Rellena solo lo que la descripcion menciona o implica claramente; deja
+            a null todo lo demas (se queda el valor por defecto). Los campos que
+            comparte con la camiseta o el pantalon llevan una explicacion
+            detallada con referencias al cuerpo; el resto, solo su tipo, su rango
+            y su valor por defecto. Los numericos no son centimetros: casi todos
+            son multiplicadores sobre medidas corporales.
+        - esquema: top_entallado-v1-completa
+          nivel: 1
+          descripcion: |-
+            Lo que el LLM puede decidir sobre un top entallado (cuerpo cenido que
+            acaba en la cintura).
+
+            Rellena solo lo que la descripcion menciona o implica claramente; deja
+            a null todo lo demas (se queda el valor por defecto). Cada campo lleva
+            su tipo, su rango y su valor por defecto. Los numericos no son
+            centimetros: casi todos son multiplicadores sobre medidas corporales.
+  falda_tubo:
+    meta: {upper: null, bottom: PencilSkirt, wb: StraightWB}
+    clase: ParametrosFaldaTubo
+    completa:
+      # Largos y vuelos de falda curados por parametro y
+      # escote propio del cuerpo entallado (nivel 3). Las versiones anteriores
+      # se siguen leyendo para las pasadas registradas (nivel 1: todo
+      # automatico; nivel 2: nombres curados de la camiseta y el pantalon).
+      esquema: falda_tubo-v2-completa
+      descripcion: |-
+        Lo que el LLM puede decidir sobre una falda tubo (recta y cenida, sin
+        vuelo), con cinturilla recta.
+
+        Rellena solo lo que la descripcion menciona o implica claramente; deja a
+        null todo lo demas (se queda el valor por defecto). Los campos con
+        nombre en espanol llevan una explicacion detallada con referencias al
+        cuerpo; el resto, solo su tipo, su rango y su valor por defecto. Los
+        numericos no son centimetros: casi todos son multiplicadores sobre
+        medidas corporales.
+      anteriores:
+        - esquema: falda_tubo-v1-completa
+          nivel: 1
+          descripcion: |-
+            Lo que el LLM puede decidir sobre una falda tubo (recta y cenida, sin
+            vuelo), con cinturilla recta.
+
+            Rellena solo lo que la descripcion menciona o implica claramente; deja
+            a null todo lo demas (se queda el valor por defecto). Cada campo lleva
+            su tipo, su rango y su valor por defecto. Los numericos no son
+            centimetros: casi todos son multiplicadores sobre medidas corporales.
+  falda_vuelo:
+    meta: {upper: null, bottom: SkirtCircle, wb: StraightWB}
+    clase: ParametrosFaldaVuelo
+    completa:
+      # Largos y vuelos de falda curados por parametro y
+      # escote propio del cuerpo entallado (nivel 3). Las versiones anteriores
+      # se siguen leyendo para las pasadas registradas (nivel 1: todo
+      # automatico; nivel 2: nombres curados de la camiseta y el pantalon).
+      esquema: falda_vuelo-v2-completa
+      descripcion: |-
+        Lo que el LLM puede decidir sobre una falda de vuelo (cortada en curva,
+        se abre desde la cintura y hace ondas al caer), con cinturilla recta.
+
+        Rellena solo lo que la descripcion menciona o implica claramente; deja a
+        null todo lo demas (se queda el valor por defecto). Los campos con
+        nombre en espanol llevan una explicacion detallada con referencias al
+        cuerpo; el resto, solo su tipo, su rango y su valor por defecto. Los
+        numericos no son centimetros: casi todos son multiplicadores sobre
+        medidas corporales.
+      anteriores:
+        - esquema: falda_vuelo-v1-completa
+          nivel: 1
+          descripcion: |-
+            Lo que el LLM puede decidir sobre una falda de vuelo (cortada en curva,
+            se abre desde la cintura y hace ondas al caer), con cinturilla recta.
+
+            Rellena solo lo que la descripcion menciona o implica claramente; deja
+            a null todo lo demas (se queda el valor por defecto). Cada campo lleva
+            su tipo, su rango y su valor por defecto. Los numericos no son
+            centimetros: casi todos son multiplicadores sobre medidas corporales.
+  falda_vuelo_asimetrica:
+    meta: {upper: null, bottom: AsymmSkirtCircle, wb: StraightWB}
+    clase: ParametrosFaldaVueloAsimetrica
+    completa:
+      # Largos y vuelos de falda curados por parametro y
+      # escote propio del cuerpo entallado (nivel 3). Las versiones anteriores
+      # se siguen leyendo para las pasadas registradas (nivel 1: todo
+      # automatico; nivel 2: nombres curados de la camiseta y el pantalon).
+      esquema: falda_vuelo_asimetrica-v2-completa
+      descripcion: |-
+        Lo que el LLM puede decidir sobre una falda de vuelo asimetrica (como la
+        de vuelo, pero mas corta delante que detras), con cinturilla recta.
+
+        Rellena solo lo que la descripcion menciona o implica claramente; deja a
+        null todo lo demas (se queda el valor por defecto). Los campos con
+        nombre en espanol llevan una explicacion detallada con referencias al
+        cuerpo; el resto, solo su tipo, su rango y su valor por defecto. Los
+        numericos no son centimetros: casi todos son multiplicadores sobre
+        medidas corporales.
+      anteriores:
+        - esquema: falda_vuelo_asimetrica-v1-completa
+          nivel: 1
+          descripcion: |-
+            Lo que el LLM puede decidir sobre una falda de vuelo asimetrica (como la
+            de vuelo, pero mas corta delante que detras), con cinturilla recta.
+
+            Rellena solo lo que la descripcion menciona o implica claramente; deja
+            a null todo lo demas (se queda el valor por defecto). Cada campo lleva
+            su tipo, su rango y su valor por defecto. Los numericos no son
+            centimetros: casi todos son multiplicadores sobre medidas corporales.
+  falda_paneles:
+    meta: {upper: null, bottom: SkirtManyPanels, wb: StraightWB}
+    clase: ParametrosFaldaPaneles
+    completa:
+      # Largos y vuelos de falda curados por parametro y
+      # escote propio del cuerpo entallado (nivel 3). Las versiones anteriores
+      # se siguen leyendo para las pasadas registradas (nivel 1: todo
+      # automatico; nivel 2: nombres curados de la camiseta y el pantalon).
+      esquema: falda_paneles-v2-completa
+      descripcion: |-
+        Lo que el LLM puede decidir sobre una falda de paneles (varias piezas
+        verticales que se abren hacia abajo), con cinturilla recta.
+
+        Rellena solo lo que la descripcion menciona o implica claramente; deja a
+        null todo lo demas (se queda el valor por defecto). Los campos con
+        nombre en espanol llevan una explicacion detallada con referencias al
+        cuerpo; el resto, solo su tipo, su rango y su valor por defecto. Los
+        numericos no son centimetros: casi todos son multiplicadores sobre
+        medidas corporales.
+      anteriores:
+        - esquema: falda_paneles-v1-completa
+          nivel: 1
+          descripcion: |-
+            Lo que el LLM puede decidir sobre una falda de paneles (varias piezas
+            verticales que se abren hacia abajo), con cinturilla recta.
+
+            Rellena solo lo que la descripcion menciona o implica claramente; deja
+            a null todo lo demas (se queda el valor por defecto). Cada campo lleva
+            su tipo, su rango y su valor por defecto. Los numericos no son
+            centimetros: casi todos son multiplicadores sobre medidas corporales.
+  falda_fruncida:
+    meta: {upper: null, bottom: Skirt2, wb: StraightWB}
+    clase: ParametrosFaldaFruncida
+    completa:
+      # Largos y vuelos de falda curados por parametro y
+      # escote propio del cuerpo entallado (nivel 3). Las versiones anteriores
+      # se siguen leyendo para las pasadas registradas (nivel 1: todo
+      # automatico; nivel 2: nombres curados de la camiseta y el pantalon).
+      esquema: falda_fruncida-v2-completa
+      descripcion: |-
+        Lo que el LLM puede decidir sobre una falda fruncida en la cintura (mas
+        tela que contorno de cintura, recogida en pliegues pequenos), con
+        cinturilla recta.
+
+        Rellena solo lo que la descripcion menciona o implica claramente; deja a
+        null todo lo demas (se queda el valor por defecto). Los campos con
+        nombre en espanol llevan una explicacion detallada con referencias al
+        cuerpo; el resto, solo su tipo, su rango y su valor por defecto. Los
+        numericos no son centimetros: casi todos son multiplicadores sobre
+        medidas corporales.
+      anteriores:
+        - esquema: falda_fruncida-v1-completa
+          nivel: 1
+          descripcion: |-
+            Lo que el LLM puede decidir sobre una falda fruncida en la cintura (mas
+            tela que contorno de cintura, recogida en pliegues pequenos), con
+            cinturilla recta.
+
+            Rellena solo lo que la descripcion menciona o implica claramente; deja
+            a null todo lo demas (se queda el valor por defecto). Cada campo lleva
+            su tipo, su rango y su valor por defecto. Los numericos no son
+            centimetros: casi todos son multiplicadores sobre medidas corporales.
+  falda_sirena:
+    meta: {upper: null, bottom: GodetSkirt, wb: StraightWB}
+    clase: ParametrosFaldaSirena
+    completa:
+      # Largos y vuelos de falda curados por parametro y
+      # escote propio del cuerpo entallado (nivel 3). Las versiones anteriores
+      # se siguen leyendo para las pasadas registradas (nivel 1: todo
+      # automatico; nivel 2: nombres curados de la camiseta y el pantalon).
+      esquema: falda_sirena-v2-completa
+      descripcion: |-
+        Lo que el LLM puede decidir sobre una falda sirena (cenida hasta abajo y
+        abierta en el bajo con cunas de tela), con cinturilla recta.
+
+        Rellena solo lo que la descripcion menciona o implica claramente; deja a
+        null todo lo demas (se queda el valor por defecto). Los campos con
+        nombre en espanol llevan una explicacion detallada con referencias al
+        cuerpo; el resto, solo su tipo, su rango y su valor por defecto. Los
+        numericos no son centimetros: casi todos son multiplicadores sobre
+        medidas corporales.
+      anteriores:
+        - esquema: falda_sirena-v1-completa
+          nivel: 1
+          descripcion: |-
+            Lo que el LLM puede decidir sobre una falda sirena (cenida hasta abajo y
+            abierta en el bajo con cunas de tela), con cinturilla recta.
+
+            Rellena solo lo que la descripcion menciona o implica claramente; deja
+            a null todo lo demas (se queda el valor por defecto). Cada campo lleva
+            su tipo, su rango y su valor por defecto. Los numericos no son
+            centimetros: casi todos son multiplicadores sobre medidas corporales.
+  falda_volantes:
+    meta: {upper: null, bottom: SkirtLevels, wb: StraightWB}
+    clase: ParametrosFaldaVolantes
+    completa:
+      # Largos y vuelos de falda curados por parametro y
+      # escote propio del cuerpo entallado (nivel 3). Las versiones anteriores
+      # se siguen leyendo para las pasadas registradas (nivel 1: todo
+      # automatico; nivel 2: nombres curados de la camiseta y el pantalon).
+      esquema: falda_volantes-v2-completa
+      descripcion: |-
+        Lo que el LLM puede decidir sobre una falda de volantes (una falda base
+        con uno o varios volantes cosidos por pisos), con cinturilla recta.
+
+        Rellena solo lo que la descripcion menciona o implica claramente; deja a
+        null todo lo demas (se queda el valor por defecto). Los campos con
+        nombre en espanol llevan una explicacion detallada con referencias al
+        cuerpo; el resto, solo su tipo, su rango y su valor por defecto. Los
+        numericos no son centimetros: casi todos son multiplicadores sobre
+        medidas corporales.
+      anteriores:
+        - esquema: falda_volantes-v1-completa
+          nivel: 1
+          descripcion: |-
+            Lo que el LLM puede decidir sobre una falda de volantes (una falda base
+            con uno o varios volantes cosidos por pisos), con cinturilla recta.
+
+            Rellena solo lo que la descripcion menciona o implica claramente; deja
+            a null todo lo demas (se queda el valor por defecto). Cada campo lleva
+            su tipo, su rango y su valor por defecto. Los numericos no son
+            centimetros: casi todos son multiplicadores sobre medidas corporales.
+  vestido_vuelo:
+    meta: {upper: FittedShirt, bottom: SkirtCircle, wb: null}
+    clase: ParametrosVestidoVuelo
+    completa:
+      # Largos y vuelos de falda curados por parametro y
+      # escote propio del cuerpo entallado (nivel 3). Las versiones anteriores
+      # se siguen leyendo para las pasadas registradas (nivel 1: todo
+      # automatico; nivel 2: nombres curados de la camiseta y el pantalon).
+      esquema: vestido_vuelo-v3-completa
+      descripcion: |-
+        Lo que el LLM puede decidir sobre un vestido de vuelo (cuerpo entallado
+        hasta la cintura y falda de vuelo).
+
+        Rellena solo lo que la descripcion menciona o implica claramente; deja a
+        null todo lo demas (se queda el valor por defecto). Los campos con
+        nombre en espanol llevan una explicacion detallada con referencias al
+        cuerpo; el resto, solo su tipo, su rango y su valor por defecto. Los
+        numericos no son centimetros: casi todos son multiplicadores sobre
+        medidas corporales.
+      anteriores:
+        - esquema: vestido_vuelo-v2-completa
+          nivel: 2
+          descripcion: |-
+            Lo que el LLM puede decidir sobre un vestido de vuelo (cuerpo entallado
+            hasta la cintura y falda de vuelo).
+
+            Rellena solo lo que la descripcion menciona o implica claramente; deja
+            a null todo lo demas (se queda el valor por defecto). Los campos que
+            comparte con la camiseta o el pantalon llevan una explicacion
+            detallada con referencias al cuerpo; el resto, solo su tipo, su rango
+            y su valor por defecto. Los numericos no son centimetros: casi todos
+            son multiplicadores sobre medidas corporales.
+        - esquema: vestido_vuelo-v1-completa
+          nivel: 1
+          descripcion: |-
+            Lo que el LLM puede decidir sobre un vestido de vuelo (cuerpo entallado
+            hasta la cintura y falda de vuelo).
+
+            Rellena solo lo que la descripcion menciona o implica claramente; deja
+            a null todo lo demas (se queda el valor por defecto). Cada campo lleva
+            su tipo, su rango y su valor por defecto. Los numericos no son
+            centimetros: casi todos son multiplicadores sobre medidas corporales.
+  mono:
+    meta: {upper: FittedShirt, bottom: Pants, wb: null}
+    defectos:
+      pants.length: 0.9   # pantalon largo, bajo en el tobillo, como el
+                          # pantalon (2026-11-02; en default.yaml
+                          # 0.3: corto)
+    clase: ParametrosMono
+    completa:
+      # Largos y vuelos de falda curados por parametro y
+      # escote propio del cuerpo entallado (nivel 3). Las versiones anteriores
+      # se siguen leyendo para las pasadas registradas (nivel 1: todo
+      # automatico; nivel 2: nombres curados de la camiseta y el pantalon).
+      esquema: mono-v3-completa
+      descripcion: |-
+        Lo que el LLM puede decidir sobre un mono (cuerpo entallado hasta la
+        cintura y pantalon).
+
+        Rellena solo lo que la descripcion menciona o implica claramente; deja a
+        null todo lo demas (se queda el valor por defecto). Los campos con
+        nombre en espanol llevan una explicacion detallada con referencias al
+        cuerpo; el resto, solo su tipo, su rango y su valor por defecto. Los
+        numericos no son centimetros: casi todos son multiplicadores sobre
+        medidas corporales.
+      anteriores:
+        - esquema: mono-v2-completa
+          nivel: 2
+          descripcion: |-
+            Lo que el LLM puede decidir sobre un mono (cuerpo entallado hasta la
+            cintura y pantalon).
+
+            Rellena solo lo que la descripcion menciona o implica claramente; deja
+            a null todo lo demas (se queda el valor por defecto). Los campos que
+            comparte con la camiseta o el pantalon llevan una explicacion
+            detallada con referencias al cuerpo; el resto, solo su tipo, su rango
+            y su valor por defecto. Los numericos no son centimetros: casi todos
+            son multiplicadores sobre medidas corporales.
+        - esquema: mono-v1-completa
+          nivel: 1
+          descripcion: |-
+            Lo que el LLM puede decidir sobre un mono (cuerpo entallado hasta la
+            cintura y pantalon).
+
+            Rellena solo lo que la descripcion menciona o implica claramente; deja
+            a null todo lo demas (se queda el valor por defecto). Cada campo lleva
+            su tipo, su rango y su valor por defecto. Los numericos no son
+            centimetros: casi todos son multiplicadores sobre medidas corporales.

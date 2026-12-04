@@ -1,0 +1,25 @@
+# lo que el sistema no ofrece al modelo aunque exista en la
+# especificacion de GarmentCode (default.yaml). Justificado en el
+# barrido del espacio de prendas.
+#
+#   parametros  rutas enteras fuera (todo lo que cuelga de ellas)
+#   opciones    se quitan solo algunas opciones de un parametro de seleccion
+#
+# `style_side_file` no hace falta excluirlo: no esta en default.yaml, solo se
+# lee si existe (skirt_paneled.py:321).
+
+version: 1
+
+parametros:
+  - ruta: left
+    motivo: >-
+      Asimetria: duplica la parte de arriba con otro juego de parametros para
+      el lado izquierdo y modifica el diseno in situ (bodice.py:440-473).
+      Caso marginal en descripciones de prendas cotidianas.
+
+opciones:
+  - ruta: pencil-skirt.style_side_cut
+    quitar: [SIGGRAPH_logo]
+    motivo: >-
+      Abre un SVG con ruta relativa al directorio de trabajo (shapes.py:48),
+      y es un logo, no un rasgo de diseno que alguien describa.

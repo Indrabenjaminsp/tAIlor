@@ -1,0 +1,14 @@
+La prenda que elegiste no se puede hacer con GarmentCode por este motivo:
+
+{error}
+
+Elige de nuevo las tres piezas, cambiando solo lo necesario para corregir este
+motivo.
+
+Respeta siempre el tipo de prenda que pidio la persona. Si pidio una prenda
+solo de abajo (una falda, un pantalon), no anadas una parte de arriba: eso la
+convertiria en un vestido o un mono, que no es lo que pidio. Si para que la
+prenda se pueda hacer hay que contradecir un detalle de la descripcion (por
+ejemplo, "sin cinturilla"), contradice ese detalle, nunca el tipo de prenda.
+
+Responde de nuevo con los tres campos.

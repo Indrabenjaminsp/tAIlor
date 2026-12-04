@@ -1,0 +1,5 @@
+
+
+Responde solo con un objeto JSON que cumpla este esquema. Cada campo explica sus opciones:
+
+{esquema}

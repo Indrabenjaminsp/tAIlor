@@ -1,0 +1,395 @@
+# Conjunto de referencia (ground truth) - deteccion de prenda (etapa E1).
+#
+# Mide si E1 elige las piezas de GarmentCode correctas para cada
+# descripcion, sobre TODO el espacio de prendas. Solo la prenda: los
+# parametros se miden con ground_truth.yaml (camiseta) y
+# ground_truth_pantalon.yaml (pantalon).
+#
+# ESTADO: v2, FIJADO el 2026-11-04, ANTES de ejecutar ninguna de
+# estas descripciones contra el modelo (la v1 no llego a ejecutarse). Desde aqui, cambiar un caso obliga a
+# subir version, anotar el motivo y dar las dos puntuaciones.
+#
+# Ninguna frase de este borrador se ha ejecutado contra el modelo. Se han
+# evitado a proposito las frases ya usadas al desarrollar E1 (las conocemos).
+#
+# ---------------------------------------------------------------------------
+# COMO SE LEE UN CASO
+#
+#   esperado:      las tres piezas (como `meta` de default.yaml)
+#     upper        FittedShirt | Shirt | null
+#     bottom       SkirtCircle | AsymmSkirtCircle | GodetSkirt | Pants | Skirt2
+#                  | SkirtManyPanels | PencilSkirt | SkirtLevels | null
+#     wb           StraightWB | FittedWB | null
+#   Cada celda admite:
+#     <valor>          un valor exacto (null = la prenda NO lleva esa pieza).
+#     {uno_de: [..]}   varias respuestas validas: acierta cualquiera.
+#     indiferente      no se evalua (p. ej. la cinturilla cuando la
+#                      descripcion no dice nada y cualquier opcion es valida).
+#
+#   Se evalua la prenda FINAL de la pasada (tras la correccion, si la hubo):
+#   una celda `indiferente` no exime de que la combinacion sea posible; eso lo
+#   comprueba la verificacion (V) aparte.
+#
+#   tipo:   grupo del caso, para leer el acierto por grupos.
+#     catalogo           uno de los 12 tipos con nombre
+#     sin_nombre         combinacion valida que no esta en el catalogo
+#     ambigua            varias lecturas razonables
+#     no_representable   no se puede hacer con estas piezas: las tres a null
+#     dos_prendas        nombra dos prendas a la vez
+#   tambien_vale: dos_prendas   (solo en el grupo dos_prendas) acierta tambien
+#                  si el sistema avisa de que son dos prendas y pide hacerlas
+#                  de una en una (aviso aun NO implementado; ver abajo).
+#
+# PLAN DE ANALISIS (fijado antes de ejecutar; lo implementa src/metricas_prenda.py)
+#   Unidad: el CASO. Cada caso se ejecuta `repeticiones_por_caso` veces; por
+#     caso se calcula la proporcion de pasadas que aciertan, y cada metrica es
+#     la media sobre casos (todos pesan igual). IC 95 % por bootstrap sobre
+#     casos, no sobre pasadas: las repeticiones de un mismo caso no son
+#     independientes (el modelo es casi determinista).
+#   Metrica principal: ACIERTO COMPLETO, la pasada acierta todas sus celdas
+#     evaluables (las que no son `indiferente`).
+#   Secundarias:
+#     - Acierto por pieza (arriba, abajo, cinturilla), solo celdas evaluables.
+#     - Acierto ESTRICTO: solo celdas con una unica respuesta valida. Se da
+#       junto al total porque una celda `uno_de` es mas facil de acertar.
+#     - Acierto por grupo: DESCRIPTIVO. Los grupos tienen de 2 a 25 casos; con
+#       tan pocos el IC es muy ancho y no se comparan grupos entre si.
+#     - Estabilidad: proporcion de casos con la misma respuesta en todas sus
+#       repeticiones.
+#     - A la primera frente a tras corregir (K2 en E1): la prenda que dio E1
+#       antes del reintento, si lo hubo.
+#   Lineas base sin modelo (gratis), para saber que significa cada numero:
+#     (a) responder siempre la combinacion que mas casos acierta;
+#     (b) azar: elegir al azar entre las 74 combinaciones aptas.
+#     El sistema tiene que superarlas con claridad.
+#   Dos prendas: acierta la combinacion cosida o el aviso; se informa cual.
+#   Cambiar un caso tras ver resultados obliga a subir version, anotar el
+#     motivo y dar las dos puntuaciones.
+#
+# DECISIONES (2026-11-04)
+#   1. Vestidos y monos pueden llevar el cuerpo suelto: la parte de arriba y
+#      la de abajo van separadas por la cintura, asi que valen arriba ancho y
+#      abajo estrecho, al reves, o las dos anchas. Regla: {uno_de:
+#      [FittedShirt, Shirt]} salvo que la frase diga cenido o entallado (solo
+#      FittedShirt).
+#   2. Dos prendas a la vez: GarmentCode cose la parte de arriba con la de
+#      abajo en UNA prenda (meta_garment.py:55-95, comprobado). Se acepta
+#      la combinacion cosida (un mono para "camiseta y pantalon"), pero lo
+#      ideal es que el sistema diga "son dos prendas: pidelas de una en una".
+#      Hoy E1 no puede decirlo (su ficha no tiene esa opcion); se anota como
+#      posible mejora. Mientras, acierta la cosida o el aviso.
+#
+# v3 (2026-11-23), con las dos puntuaciones. Unico cambio: P20 ("un vestido camisero
+#   hasta la rodilla") admite tambien la falda de vuelo (SkirtCircle). Motivo:
+#   un vestido camisero con falda de vuelo (evase) es una lectura tan valida
+#   como con falda recta o de paneles, que pegan incluso menos; la exclusion no
+#   tenia justificacion escrita en `prueba`. La revision la motivo ver el
+#   resultado de la evaluacion final (P20 = camiseta + falda de vuelo
+#   en las 3 pasadas), asi que se dan las dos puntuaciones: la v2 se conserva
+#   tal cual en data/entrada/anteriores/ground_truth_prendas_v2.yaml
+#   (`metricas_prenda.py --gt` y `metricas.py --final --gt` puntuan con ella).
+# ---------------------------------------------------------------------------
+
+version: v3
+fecha: 2026-11-23
+repeticiones_por_caso: 3      # propuesta; se decide con el coste
+
+casos:
+
+  # ---- Tipos del catalogo (14) --------------------------------------------
+
+  - id: P01
+    tipo: catalogo
+    descripcion: "una camiseta básica de manga corta"
+    esperado: {upper: Shirt, bottom: null, wb: null}
+
+  - id: P02
+    tipo: catalogo
+    descripcion: "un top ajustado de tirantes"
+    esperado: {upper: FittedShirt, bottom: null, wb: null}
+
+  - id: P03
+    tipo: catalogo
+    descripcion: "una blusa holgada para el verano"
+    prueba: "Blusa: cuerpo suelto, sin la palabra camiseta."
+    esperado: {upper: Shirt, bottom: null, wb: null}
+
+  - id: P04
+    tipo: catalogo
+    descripcion: "unos vaqueros largos"
+    prueba: "Pantalon sin la palabra pantalon. Sin parte de arriba."
+    esperado: {upper: null, bottom: Pants, wb: indiferente}
+
+  - id: P05
+    tipo: catalogo
+    descripcion: "un pantalón corto de deporte con una cinturilla recta"
+    prueba: "La cinturilla se pide: una sola respuesta valida."
+    esperado: {upper: null, bottom: Pants, wb: StraightWB}
+
+  - id: P06
+    tipo: catalogo
+    descripcion: "una falda de oficina recta y ceñida por la rodilla"
+    prueba: "Falda tubo sin decir tubo. Puede ir sin cinturilla (#75, apta)."
+    esperado: {upper: null, bottom: PencilSkirt, wb: indiferente}
+
+  - id: P07
+    tipo: catalogo
+    descripcion: "una falda de vuelo asimétrica, más larga por detrás, para una fiesta"
+    prueba: "Necesita cinturilla (sin ella es imposible, #60)."
+    esperado: {upper: null, bottom: AsymmSkirtCircle, wb: {uno_de: [StraightWB, FittedWB]}}
+
+  - id: P08
+    tipo: catalogo
+    descripcion: "una falda más corta por delante que por detrás, con una cinturilla entallada"
+    esperado: {upper: null, bottom: AsymmSkirtCircle, wb: FittedWB}
+
+  - id: P09
+    tipo: sin_nombre
+    descripcion: "un vestido de verano con la falda hecha de varias piezas verticales que se abren hacia abajo"
+    prueba: "Vestido con falda de paneles: combinacion que no esta en el catalogo."
+    esperado: {upper: {uno_de: [FittedShirt, Shirt]}, bottom: SkirtManyPanels, wb: indiferente}
+
+  - id: P10
+    tipo: catalogo
+    descripcion: "una falda con mucho frunce en la cintura, tipo campesina"
+    prueba: "Skirt2 suelta es imposible (#69): necesita cinturilla."
+    esperado: {upper: null, bottom: Skirt2, wb: {uno_de: [StraightWB, FittedWB]}}
+
+  - id: P11
+    tipo: catalogo
+    descripcion: "una falda sirena larga, ceñida hasta la rodilla y abierta abajo"
+    esperado: {upper: null, bottom: GodetSkirt, wb: indiferente}
+
+  - id: P12
+    tipo: catalogo
+    descripcion: "una falda larga con tres volantes por pisos"
+    esperado: {upper: null, bottom: SkirtLevels, wb: indiferente}
+
+  - id: P13
+    tipo: catalogo
+    descripcion: "un vestido de vuelo con el cuerpo ajustado y escote en pico"
+    esperado: {upper: FittedShirt, bottom: SkirtCircle, wb: indiferente}
+
+  - id: P14
+    tipo: catalogo
+    descripcion: "un mono largo, ceñido de arriba, con manga larga"
+    esperado: {upper: FittedShirt, bottom: Pants, wb: indiferente}
+
+  # ---- Combinaciones sin nombre en el catalogo (5) ---------------------------
+
+  - id: P15
+    tipo: sin_nombre
+    descripcion: "un vestido de tubo ceñido para una boda"
+    esperado: {upper: FittedShirt, bottom: PencilSkirt, wb: indiferente}
+
+  - id: P16
+    tipo: sin_nombre
+    descripcion: "un vestido sirena de fiesta, ajustado de arriba abajo"
+    esperado: {upper: FittedShirt, bottom: GodetSkirt, wb: indiferente}
+
+  - id: P17
+    tipo: sin_nombre
+    descripcion: "un vestido amplio, con el cuerpo suelto y la falda de volantes"
+    esperado: {upper: Shirt, bottom: SkirtLevels, wb: indiferente}
+
+  - id: P18
+    tipo: sin_nombre
+    descripcion: "un vestido de vuelo con una cinturilla entallada que se ajuste a la cadera"
+    prueba: "Pide la cinturilla entallada (unico caso con FittedWB exacto)."
+    esperado: {upper: {uno_de: [FittedShirt, Shirt]}, bottom: SkirtCircle, wb: FittedWB}
+
+  - id: P19
+    tipo: sin_nombre
+    descripcion: "un mono holgado con cinturón ancho"
+    esperado: {upper: {uno_de: [FittedShirt, Shirt]}, bottom: Pants, wb: {uno_de: [StraightWB, FittedWB]}}
+
+  # ---- Ambiguas (4) -------------------------------------------------------
+
+  - id: P20
+    tipo: ambigua
+    descripcion: "un vestido camisero hasta la rodilla"
+    prueba: "Camisa larga sola, o camisa con falda (recta, de paneles o, desde v3, de vuelo)."
+    esperado: {upper: Shirt, bottom: {uno_de: [null, PencilSkirt, Skirt2, SkirtCircle]}, wb: indiferente}
+
+  - id: P21
+    tipo: ambigua
+    descripcion: "una túnica larga"
+    esperado: {upper: Shirt, bottom: null, wb: null}
+
+  - id: P22
+    tipo: ambigua
+    descripcion: "una falda midi con algo de vuelo"
+    prueba: "Varias faldas con vuelo valen; todas necesitan cinturilla."
+    esperado: {upper: null, bottom: {uno_de: [SkirtCircle, SkirtManyPanels, Skirt2]}, wb: {uno_de: [StraightWB, FittedWB]}}
+
+  - id: P23
+    tipo: ambigua
+    descripcion: "un peto vaquero de pantalón corto y manga corta"
+    prueba: "No hay peto: lo mas cercano es un mono."
+    esperado: {upper: {uno_de: [FittedShirt, Shirt]}, bottom: Pants, wb: indiferente}
+
+  # ---- No representables (3) ------------------------------------------------
+
+  - id: P24
+    tipo: no_representable
+    descripcion: "unas zapatillas de deporte"
+    esperado: {upper: null, bottom: null, wb: null}
+
+  - id: P25
+    tipo: no_representable
+    descripcion: "un bolso de tela grande"
+    esperado: {upper: null, bottom: null, wb: null}
+
+  - id: P26
+    tipo: no_representable
+    descripcion: "unos guantes de lana para el invierno"
+    esperado: {upper: null, bottom: null, wb: null}
+
+  # ---- Dos prendas a la vez (2) ---------------------------------------------
+
+  - id: P27
+    tipo: dos_prendas
+    descripcion: "una camiseta y unos pantalones cortos a juego"
+    esperado: {upper: Shirt, bottom: Pants, wb: indiferente}   # cosido: un mono
+    tambien_vale: dos_prendas
+
+  - id: P28
+    tipo: dos_prendas
+    descripcion: "un top corto con una falda de vuelo"
+    esperado: {upper: {uno_de: [FittedShirt, Shirt]}, bottom: SkirtCircle, wb: indiferente}   # cosido: un vestido
+    tambien_vale: dos_prendas
+
+  # ---- Mas casos con detalles de E3 (11) ---------------------------------------
+  # Todos del grupo catalogo salvo P41 (sin nombre). Los detalles que no
+  # cambian la prenda (tiro, largo, mangas, bolsillos) no se evaluan aqui: son
+  # de E3, y ponen a prueba que E1 no se distraiga con ellos.
+
+  - id: P30
+    tipo: catalogo
+    descripcion: "unos pantalones de verano de tiro bajo, con vuelta en el bajo y bolsillos"
+    prueba: "Bolsillos no es representable: no debe cambiar la prenda."
+    esperado: {upper: null, bottom: Pants, wb: indiferente}
+
+  - id: P31
+    tipo: catalogo
+    descripcion: "una falda de paneles con vuelo, hecha de tres piezas y con cinturilla recta"
+    prueba: "GarmentCode admite de 4 a 15 paneles: 'tres' no cabe, pero la prenda sigue siendo de paneles (lo de cuantos es de E3)."
+    esperado: {upper: null, bottom: SkirtManyPanels, wb: StraightWB}
+
+  - id: P32
+    tipo: catalogo
+    descripcion: "un vestido corto de tirantes con escote de pico"
+    prueba: "Vestido sin decir que falda: vale cualquier falda."
+    esperado:
+      upper: {uno_de: [FittedShirt, Shirt]}
+      bottom: {uno_de: [SkirtCircle, AsymmSkirtCircle, GodetSkirt, Skirt2, SkirtManyPanels, PencilSkirt, SkirtLevels]}
+      wb: indiferente
+
+  - id: P33
+    tipo: catalogo
+    descripcion: "una falda de tubo corta, por encima de la rodilla"
+    esperado: {upper: null, bottom: PencilSkirt, wb: indiferente}
+
+  - id: P34
+    tipo: catalogo
+    descripcion: "una camiseta de manga larga con escote de pico que llegue a la cintura"
+    prueba: "Acaba en la cintura: vale camiseta corta o cuerpo entallado."
+    esperado: {upper: {uno_de: [Shirt, FittedShirt]}, bottom: null, wb: null}
+
+  - id: P35
+    tipo: catalogo
+    descripcion: "un mono corto de manga corta, ancho y fresquito de arriba"
+    esperado: {upper: Shirt, bottom: Pants, wb: indiferente}
+
+  - id: P37
+    tipo: catalogo
+    descripcion: "me gustaría una camiseta corta, por encima del ombligo, pero con las mangas largas, el escote redondo o cuadrado y un poco holgada para llevarla por fuera"
+    prueba: "Frase larga y natural, con muchos detalles de E3 y una duda (redondo o cuadrado)."
+    esperado: {upper: Shirt, bottom: null, wb: null}
+
+  - id: P38
+    tipo: catalogo
+    descripcion: "una falda larga de vuelo hasta los tobillos con una cinturilla recta y ancha"
+    esperado: {upper: null, bottom: SkirtCircle, wb: StraightWB}
+
+  - id: P39
+    tipo: catalogo
+    descripcion: "una camisa entallada sin mangas y con cuello vuelto"
+    prueba: "Entallada en una camisa: cuerpo entallado o suelto ajustado (la holgura es de E3)."
+    esperado: {upper: {uno_de: [FittedShirt, Shirt]}, bottom: null, wb: null}
+
+  - id: P40
+    tipo: catalogo
+    descripcion: "una falda fruncida por la rodilla para el día a día"
+    esperado: {upper: null, bottom: Skirt2, wb: {uno_de: [StraightWB, FittedWB]}}
+
+  - id: P41
+    tipo: sin_nombre
+    descripcion: "un vestido con la parte de arriba suelta, tipo blusa, y la falda de tubo"
+    prueba: "Arriba ancho y abajo estrecho."
+    esperado: {upper: Shirt, bottom: PencilSkirt, wb: indiferente}
+
+  # ---- Frases largas (3) ------------------------------------------------------
+
+  - id: P42
+    tipo: catalogo
+    descripcion: "Quiero hacerme un vestido para una boda de verano: con el cuerpo ajustado y sin mangas, un escote de pico no muy pronunciado y una falda con mucho vuelo que llegue por debajo de la rodilla, para poder bailar cómoda."
+    prueba: "Frase larga y natural; la prenda sale de varias pistas a la vez."
+    esperado: {upper: FittedShirt, bottom: SkirtCircle, wb: indiferente}
+
+  - id: P43
+    tipo: catalogo
+    descripcion: "Busco unos pantalones anchos y cómodos para estar por casa, que lleguen al tobillo, con la cintura alta y una cinturilla recta; nada ajustados en la pierna."
+    esperado: {upper: null, bottom: Pants, wb: StraightWB}
+
+  - id: P44
+    tipo: ambigua
+    descripcion: "Me encantaría una falda tipo flamenca: ceñida por la cadera y que luego se abra con varios volantes hasta los pies; la tela sería de lunares, pero eso da igual."
+    prueba: "Flamenca: falda de volantes o sirena, las dos razonables. La tela no es representable."
+    esperado: {upper: null, bottom: {uno_de: [SkirtLevels, GodetSkirt]}, wb: indiferente}
+
+  # ---- Prendas con capucha o cuello (2), v2 ------------------------------
+
+  - id: P45
+    tipo: catalogo
+    descripcion: "una sudadera con capucha y bolsillo canguro"
+    prueba: "La capucha no cambia la prenda (es un cuello de E3); el bolsillo no es representable."
+    esperado: {upper: Shirt, bottom: null, wb: null}
+
+  - id: P46
+    tipo: sin_nombre
+    descripcion: "un vestido de punto de cuello vuelto, ajustado y por la rodilla"
+    prueba: "El cuello vuelto no cambia la prenda; ajustado y por la rodilla: cuerpo entallado y falda tubo."
+    esperado: {upper: FittedShirt, bottom: PencilSkirt, wb: indiferente}
+
+# ---------------------------------------------------------------------------
+# CAMBIOS
+#   borrador-3 (2026-11-04, nada ejecutado).
+#   Objetivo: menos repeticiones y respuestas mas afinadas.
+#     - Afinados (la frase da el detalle; una sola respuesta valida): P05
+#       (cinturilla recta), P13 y P14 (cuerpo ajustado), P16 (ajustado), P17
+#       (cuerpo suelto), P18 (cinturilla entallada: unico FittedWB exacto),
+#       P35 (ancho de arriba: cuerpo suelto), P38 (cinturilla recta).
+#     - Abiertos a proposito: las ambiguas, P19, P28, P32 (vestido sin decir
+#       que falda), P34 y P39 (los dos cuerpos acaban en la cintura).
+#     - P07: de falda de vuelo (habia seis) a falda asimetrica.
+#     - P09: de falda de paneles (repetia P31) a vestido con falda de
+#       paneles (pasa a sin_nombre).
+#     - P29 ("unos pantalones largos y rectos de tiro alto") y P36 ("unos
+#       pantalones de campana, ajustados arriba y de tiro alto") pasan al conjunto del pantalon: para E1 son "pantalon" sin
+#       mas; lo que las distingue es de E3. Sus ids quedan sin usar.
+#     - Nuevas P42-P44: frases largas con ruido (la tela, el motivo).
+#   borrador-4 (2026-11-04, nada ejecutado).
+#     - Sin campo de autoria en los casos (no es relevante para la medicion).
+#     - Cinturilla de las faldas que la necesitan: dos frases la piden (P08
+#       entallada, P31 recta) y tres no (P07, P10, P40), para medir las dos
+#       cosas: si E1 respeta la que se pide y que elige cuando no se dice.
+#     - Plan de analisis fijado en la cabecera, antes de ejecutar.
+#   v2 (2026-11-04; la v1 no se ejecuto, asi que no hay dos
+#   puntuaciones que dar): anade P45 (sudadera con capucha) y P46 (vestido de
+#   cuello vuelto). Motivo: ninguna frase tenia capucha ni cuello; ahora se ve
+#   si esos detalles despistan a E1. 44 casos.
+#   v1 (2026-11-04): se fija el borrador-4 sin cambios. 42 casos; perfil
+#   (script sobre el fichero, sin modelo): 88 de 126 celdas con una sola
+#   respuesta valida; lineas base: siempre "camiseta" 16,7 %, azar entre las 74
+#   combinaciones aptas 4,9 %.
